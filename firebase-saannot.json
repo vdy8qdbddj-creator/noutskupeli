@@ -2,11 +2,11 @@
   "rules": {
     "huoneet": {
       "$huone": {
-        ".read": "$huone.matches(/^[a-z0-9]{8,24}$/)",
+        ".read": "$huone === 'KIRJOITA-SALASANA-TÄHÄN'",
         "$lista": {
           "$nimi": {
-            ".write": "$huone.matches(/^[a-z0-9]{8,24}$/) && newData.exists() && (!data.exists() || ($lista.beginsWith('aika_') ? newData.val() < data.val() : newData.val() > data.val()))",
-            ".validate": "$lista.matches(/^(aika|kpl)_[a-z]{1,20}$/) && $nimi.matches(/^[0-9]{1,2}-[0-9]{1,2}$/) && newData.isNumber() && newData.val() > 0 && newData.val() < 100000"
+            ".write": "$huone === 'KIRJOITA-SALASANA-TÄHÄN' && newData.exists() && (!data.exists() || ($lista.beginsWith('aika_') ? newData.val() < data.val() : newData.val() > data.val()))",
+            ".validate": "$lista.matches(/^(aika|kpl)_[a-z]{1,20}$/) && $nimi.matches(/^[a-z0-9_-]{2,28}$/) && newData.isNumber() && newData.val() > 0 && newData.val() < 100000"
           }
         }
       }

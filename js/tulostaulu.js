@@ -1,25 +1,30 @@
 /* ===== TULOSTAULU: ajanotto, nimimerkki ja jokaisen paras tulos ===== */
 // Tulos on aina kokonaisluku: aika sekunnin kymmenyksinä tai kappalemäärä.
-// Nimimerkki tallennetaan numeroina, esim. "3-7" = NIMET.alku[3] + NIMET.loppu[7]. Vapaata tekstiä ei tallenneta mihinkään.
+// Nimimerkki tallennetaan pienin kirjaimin, ja ä, ö, å ja välilyönti koodataan: "vikkelä tassu" = "vikkel_e_stassu".
 const muisti = {
   lue(k, oletus) { try { return JSON.parse(localStorage.getItem('noutsku-' + k)) ?? oletus; } catch (e) { return oletus; } },
   tallenna(k, v) { try { localStorage.setItem('noutsku-' + k, JSON.stringify(v)); } catch (e) {} },
 };
-const nimiOk = k => { const m = /^(\d{1,2})-(\d{1,2})$/.exec(k); return !!m && +m[1] < NIMET.alku.length && +m[2] < NIMET.loppu.length; };
-const nimi = k => { const [a, b] = k.split('-'); return `${NIMET.alku[a]} ${NIMET.loppu[b]}`; };
-const arvoNimi = () => `${Math.random() * NIMET.alku.length | 0}-${Math.random() * NIMET.loppu.length | 0}`;
+const KOODI = {'å': '_a', 'ä': '_e', 'ö': '_o', ' ': '_s'}, PURKU = Object.fromEntries(Object.entries(KOODI).map(([a, b]) => [b, a]));
+const pura = k => k.replace(/_[aeos]/g, m => PURKU[m]);
+const nimiOk = k => { if (!/^([a-z0-9-]|_[aeos])+$/.test(k)) return false; const t = pura(k); return t.length >= 2 && t.length <= 14 && t === t.trim() && /[a-zåäö]/.test(t); };
+const nimi = k => pura(k).replace(/(^|[ -])([a-zåäö])/g, (m, a, b) => a + b.toUpperCase());
+function nimesta(teksti) { // palauttaa tunnuksen tai tyhjän, jos nimimerkki ei kelpaa
+  const k = teksti.normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase().replace(/[åäö ]/g, m => KOODI[m]); return nimiOk(k) ? k : '';
+}
 const onAika = id => id.startsWith('aika_');
 const parempi = (id, a, b) => b === undefined || (onAika(id) ? a < b : a > b);
 const aika = v => `${Math.floor(v / 600)}:${String(Math.floor(v / 10) % 60).padStart(2, '0')}`;
 const tulosTeksti = (id, v) => onAika(id) ? `${aika(v)},${v % 10}` : `${v} kpl`;
 
-const P = {nimi: muisti.lue('nimi', ''), valittu: true, huone: muisti.lue('huone', ''), taulu: LISTAT[0].id, ennen: null, jatko: null, verkko: ''};
-if (!nimiOk(P.nimi)) { P.nimi = arvoNimi(); P.valittu = false; }
-const tulokset = muisti.lue('tulokset', {}); // {lista: {nimimerkki: paras}}
-const paras = (id, k = P.nimi) => tulokset[id]?.[k];
+const P = {nimi: muisti.lue('nimimerkki', ''), huone: muisti.lue('salasana', ''), taulu: LISTAT[0].id, jatko: null, verkko: ''};
+if (!nimiOk(P.nimi)) P.nimi = '';
+let tulokset = muisti.lue('parhaat', {}); // {lista: {nimimerkki: paras}}
+const jono = muisti.lue('jono', {}); // tulokset, jotka eivät vielä ole yhteisellä listalla: {"lista|nimimerkki": arvo}
+const paras = (id, k = P.nimi) => tulokset[id] && Object.hasOwn(tulokset[id], k) ? tulokset[id][k] : undefined;
 function kirjaa(id, k, v) { // palauttaa true, jos tulos on nimimerkin uusi paras
   if (!LISTAT.some(l => l.id === id) || !nimiOk(k) || !Number.isInteger(v) || v <= 0 || !parempi(id, v, paras(id, k))) return false;
-  (tulokset[id] ??= {})[k] = v; muisti.tallenna('tulokset', tulokset); return true;
+  (tulokset[id] ??= {})[k] = v; muisti.tallenna('parhaat', tulokset); return true;
 }
 const jarjestys = id => Object.entries(tulokset[id] || {}).filter(([k]) => nimiOk(k)).sort((a, b) => onAika(id) ? a[1] - b[1] : b[1] - a[1]);
 
@@ -36,71 +41,84 @@ function stepAjat(dt) {
 function tehtavaValmis(id, maara) {
   const v = onAika(id) ? Math.max(1, Math.round((ajot.get(id) || 0) * 10)) : maara; ajot.delete(id);
   if (!v) return '';
-  const uusi = kirjaa(id, P.nimi, v); if (uusi) laheta(id, P.nimi, v);
+  const uusi = kirjaa(id, P.nimi, v); if (uusi) { jono[id + '|' + P.nimi] = v; muisti.tallenna('jono', jono); laheta(id, P.nimi, v); }
   const sija = jarjestys(id).findIndex(([k]) => k === P.nimi) + 1;
   return `${tulosTeksti(id, v)}. ` + (uusi ? `Uusi oma ennätys, sija ${sija}!` : `Oma ennätyksesi on ${tulosTeksti(id, paras(id))}.`);
 }
 
-/* Yhteinen tuloslista verkossa. Ilman TULOSPALVELU-osoitetta tulokset ovat vain tällä laitteella. */
-const huoneOk = h => /^[a-z0-9]{8,24}$/.test(h);
-const verkossa = () => !!TULOSPALVELU && huoneOk(P.huone);
-const osoite = polku => `${TULOSPALVELU.replace(/\/$/, '')}/huoneet/${P.huone}${polku}.json`;
+/* Yhteinen tuloslista verkossa. Salasana on tietokannan säännöissä, ei tässä koodissa. Ilman sitä tulokset jäävät laitteelle. */
+const salasanaOk = h => /^[a-z0-9]{4,24}$/.test(h);
+const verkossa = () => !!TULOSPALVELU && salasanaOk(P.huone);
+const osoite = (huone, polku = '') => `${TULOSPALVELU.replace(/\/$/, '')}/huoneet/${huone}${polku}.json`;
+async function hae(huone) { // tila: ok, väärä (salasana) tai virhe (ei yhteyttä)
+  try {
+    const r = await fetch(osoite(huone), {cache: 'no-store'});
+    return r.ok ? {tila: 'ok', data: await r.json() || {}} : {tila: r.status === 401 || r.status === 403 ? 'väärä' : 'virhe'};
+  } catch (e) { return {tila: 'virhe'}; }
+}
 async function laheta(id, k, v) {
   if (!verkossa()) return;
-  try { await fetch(osoite(`/${id}/${k}`), {method: 'PUT', body: String(v)}); } catch (e) {} // jää laitteelle ja lähtee, kun taulu avataan
+  try { const r = await fetch(osoite(P.huone, `/${id}/${k}`), {method: 'PUT', body: String(v)}); if (r.ok && jono[id + '|' + k] === v) { delete jono[id + '|' + k]; muisti.tallenna('jono', jono); } } catch (e) {} // jää jonoon
 }
 async function paivita() {
   if (!verkossa()) return;
-  const huone = P.huone;
-  try {
-    const r = await fetch(osoite(''), {cache: 'no-store'}); if (!r.ok) throw new Error(r.status);
-    const data = await r.json() || {}; if (huone !== P.huone) return;
-    for (const {id} of LISTAT) {
-      const omat = {...tulokset[id]};
-      for (const k in data[id] || {}) kirjaa(id, k, data[id][k]);
-      for (const k in omat) if (nimiOk(k) && parempi(id, omat[k], data[id]?.[k])) laheta(id, k, omat[k]);
-    }
-    P.verkko = 'ok';
-  } catch (e) { P.verkko = 'virhe'; }
+  const huone = P.huone, {tila, data} = await hae(huone); if (huone !== P.huone) return;
+  P.verkko = tila;
+  if (tila === 'ok') { // yhteinen lista on oikea lista: sieltä poistettu tulos poistuu myös laitteelta
+    tulokset = {}; for (const {id} of LISTAT) for (const k in data[id] || {}) kirjaa(id, k, data[id][k]);
+    for (const a in jono) { const [id, k] = a.split('|'); if (kirjaa(id, k, jono[a])) laheta(id, k, jono[a]); else delete jono[a]; }
+    muisti.tallenna('parhaat', tulokset); muisti.tallenna('jono', jono); if (G.mode === 'play') score();
+  }
   piirra();
 }
 
 /* Näkymä */
 const nollaa = (el, ...lapset) => el.replaceChildren(...lapset);
 const tee = (tag, teksti, luokka) => { const e = document.createElement(tag); if (teksti !== undefined) e.textContent = teksti; if (luokka) e.className = luokka; return e; };
-['alku', 'loppu'].forEach(o => nollaa($('nimi-' + o), ...NIMET[o].map((t, i) => { const e = tee('option', t); e.value = i; return e; })));
 function piirra() {
-  const [a, b] = P.nimi.split('-'); $('nimi-alku').value = a; $('nimi-loppu').value = b;
-  $('pelaaja').textContent = `Pelaaja: ${nimi(P.nimi)}`;
   nollaa($('listat'), ...LISTAT.map(l => { const e = tee('button', l.nimi); e.dataset.id = l.id; e.setAttribute('aria-pressed', l.id === P.taulu); return e; }));
   const rivit = jarjestys(P.taulu), oma = rivit.findIndex(([k]) => k === P.nimi);
   const nayta = rivit.map((r, i) => [r, i]).filter(([, i]) => i < 10 || i === oma);
   nollaa($('rivit'), ...(nayta.length ? nayta.map(([[k, v], i]) => { const e = tee('li', undefined, k === P.nimi ? 'oma' : ''); e.append(tee('b', `${i + 1}.`), tee('span', nimi(k)), tee('b', tulosTeksti(P.taulu, v))); return e; }) : [tee('li', 'Ei vielä tuloksia. Ole ensimmäinen!', 'tyhja')]));
   $('ohje').textContent = LISTAT.find(l => l.id === P.taulu).ohje;
-  $('huonerivi').hidden = !TULOSPALVELU; if (document.activeElement !== $('huone')) $('huone').value = P.huone;
-  $('tila').textContent = !TULOSPALVELU ? 'Tulokset näkyvät toistaiseksi vain tällä laitteella.' : !verkossa() ? 'Kirjoita huonekoodi, niin näet kavereiden tulokset.' : P.verkko === 'virhe' ? 'Verkkoon ei saada yhteyttä. Tulokset ovat tallessa tällä laitteella.' : 'Yhteinen tuloslista on käytössä.';
+  $('tila').textContent = !verkossa() ? 'Tulokset näkyvät vain tällä laitteella. Yhteiselle listalle pääsee salasanalla, kun aloitat pelin.' : {virhe: 'Verkkoon ei saada yhteyttä. Tulokset ovat tallessa tällä laitteella.', 'väärä': 'Salasana ei enää kelpaa. Kirjoita uusi, kun aloitat pelin.'}[P.verkko] || 'Yhteinen tuloslista on käytössä.';
 }
 function avaaTaulu(id) {
   if (!$('taulu').hidden) return;
   if (id) P.taulu = id;
-  P.ennen = G.mode; if (G.mode === 'play') G.mode = 'tauko'; // peli odottaa
+  if (G.mode === 'play') G.mode = 'tauko'; // peli odottaa
   for (const k in keys) keys[k] = false; joyId = null; joyIn.x = joyIn.y = 0; knob.style.transform = '';
-  $('sulje').textContent = P.jatko ? 'Pelaamaan!' : P.ennen === 'play' ? 'Jatka peliä' : 'Sulje';
+  $('sulje').textContent = G.mode === 'tauko' ? 'Jatka peliä' : 'Sulje';
   $('taulu').hidden = false; piirra(); paivita(); $('sulje').focus({preventScroll: true});
 }
-function suljeTaulu() {
-  $('taulu').hidden = true; if (G.mode === 'tauko') G.mode = 'play';
-  P.valittu = true; muisti.tallenna('nimi', P.nimi);
-  const j = P.jatko; P.jatko = null; if (j) j(); else if (G.mode === 'play') score();
-}
-function vaihdaNimi(k) { P.nimi = k; muisti.tallenna('nimi', k); piirra(); }
-for (const o of ['alku', 'loppu']) $('nimi-' + o).onchange = () => vaihdaNimi(`${$('nimi-alku').value}-${$('nimi-loppu').value}`);
-$('arvo').onclick = () => vaihdaNimi(arvoNimi());
+function suljeTaulu() { $('taulu').hidden = true; if (G.mode === 'tauko') { G.mode = 'play'; score(); } }
 $('listat').onclick = e => { const b = e.target.closest('button'); if (b) { P.taulu = b.dataset.id; piirra(); } };
-$('huone').onchange = () => { P.huone = $('huone').value.trim().toLowerCase(); P.verkko = ''; muisti.tallenna('huone', P.huone); piirra(); paivita(); };
 $('sulje').onclick = suljeTaulu;
-for (const b of ['pelaaja', 'score', 'wintulos']) $(b).onclick = () => { $(b).blur(); avaaTaulu(H.st === 'on' ? 'kpl_kakkajahti' : ''); };
+for (const b of ['tulokset', 'score', 'wintulos']) $(b).onclick = () => { $(b).blur(); avaaTaulu(H.st === 'on' ? 'kpl_kakkajahti' : ''); };
 addEventListener('keydown', e => { if (e.code === 'Escape' && !$('taulu').hidden) suljeTaulu(); });
-// Kutsulinkki: …/noutskupeli/?huone=koodi tallentaa huoneen ja siivoaa osoitteen
-{ const h = (new URLSearchParams(location.search).get('huone') || '').toLowerCase(); if (huoneOk(h)) { P.huone = h; muisti.tallenna('huone', h); history.replaceState(null, '', location.pathname); } }
+
+/* Ennen peliä: nimimerkki on pakollinen, salasana avaa yhteisen listan */
+function kysyNimi(jatko) {
+  P.jatko = jatko; $('nimi').value = P.nimi && nimi(P.nimi); $('salasana').value = ''; $('nimivirhe').textContent = '';
+  naytaSalasana(!!TULOSPALVELU && (!verkossa() || P.verkko === 'väärä')); $('aloitus').hidden = false; if (!touch) $('nimi').focus();
+}
+function naytaSalasana(on) { $('salarivi').hidden = !on; $('salaok').hidden = on || !verkossa(); }
+$('salavaihto').onclick = () => { naytaSalasana(true); $('salasana').focus(); };
+$('peruuta').onclick = () => { $('aloitus').hidden = true; P.jatko = null; };
+$('nimilomake').onsubmit = async e => {
+  e.preventDefault(); if ($('pelaa').disabled) return;
+  const virhe = (t, kentta) => { $('nimivirhe').textContent = t; kentta.focus(); };
+  const k = nimesta($('nimi').value); if (!k) return virhe('Kirjoita nimimerkki: 2–14 merkkiä, kirjaimia ja numeroita.', $('nimi'));
+  const sana = $('salarivi').hidden ? '' : $('salasana').value.trim().toLowerCase();
+  if (sana) {
+    if (!salasanaOk(sana)) return virhe('Väärä salasana. Kokeile uudestaan tai jätä kohta tyhjäksi.', $('salasana'));
+    $('pelaa').disabled = true; $('nimivirhe').textContent = 'Tarkistetaan salasanaa…'; const {tila} = await hae(sana); $('pelaa').disabled = false; $('nimivirhe').textContent = '';
+    if ($('aloitus').hidden) return;
+    if (tila === 'väärä') return virhe('Väärä salasana. Kokeile uudestaan tai jätä kohta tyhjäksi.', $('salasana'));
+    if (tila === 'virhe') return virhe('Verkkoon ei saada yhteyttä. Jätä salasana tyhjäksi, niin pääset pelaamaan.', $('salasana'));
+    P.huone = sana; P.verkko = 'ok'; muisti.tallenna('salasana', sana);
+  }
+  P.nimi = k; muisti.tallenna('nimimerkki', k); document.activeElement?.blur(); $('aloitus').hidden = true;
+  const j = P.jatko; P.jatko = null; paivita(); j?.();
+};
 piirra(); paivita();

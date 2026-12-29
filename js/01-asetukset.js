@@ -49,11 +49,6 @@ const LISTAT = [
 ];
 // Sääntö: jokaisella tehtävällä on aika tai kappalemäärä ja oma tuloslista. Tehtävän id: vain pieniä kirjaimia a-z.
 for (const t of TASKS) if (t.item) { t.lista = 'aika_' + t.id; if (!LISTAT.some(l => l.id === t.lista)) LISTAT.push({id: t.lista, nimi: t.name, ohje: 'Aika alkaa pyynnöstä ja päättyy, kun esine on perillä.'}); }
-// Nimimerkin osat. Lisää uudet aina listan loppuun: järjestyksen muuttaminen vaihtaisi vanhojen tulosten nimet.
-const NIMET = {
-  alku: ['Vikkelä', 'Iloinen', 'Reipas', 'Hurja', 'Uninen', 'Ovela', 'Pörröinen', 'Rohkea', 'Villi', 'Kiltti', 'Hassu', 'Nopea', 'Utelias', 'Nälkäinen', 'Mutainen', 'Loistava'],
-  loppu: ['Tassu', 'Kuono', 'Häntä', 'Noutaja', 'Noutsku', 'Sorsa', 'Pentu', 'Karvakorva', 'Luu', 'Vekotin', 'Hepuli', 'Nenä', 'Kissa', 'Heppa', 'Haukku', 'Keksi'],
-};
 // Yhteinen tuloslista: Firebase Realtime Databasen osoite. Tyhjä = tulokset vain omalla laitteella.
 const TULOSPALVELU = 'https://noutskupeli-default-rtdb.europe-west1.firebasedatabase.app';
 // Äänet: lisää tiedoston nimi, esim. quack: 'kvaak.mp3'. Tyhjä = ei ääntä.

@@ -54,21 +54,24 @@ button:focus-visible{outline:4px solid var(--water);outline-offset:2px}
 #score{font:inherit;line-height:1.3;text-align:left;pointer-events:auto}
 #score .kello{display:inline-block;background:#ffd84a;border-radius:8px;padding:0 6px;font-weight:800;font-variant-numeric:tabular-nums}
 #score .avaa{color:#1d6296}
-#menu #pelaaja{margin-top:10px;min-height:44px;padding:6px 18px;border:3px solid var(--ink);border-radius:999px;background:#ffd84a;font-weight:800;pointer-events:auto}
+#menu #tulokset{margin-top:10px;min-height:44px;padding:6px 18px;border:3px solid var(--ink);border-radius:999px;background:#ffd84a;font-weight:800;pointer-events:auto}
 #win #wintulos{background:#ffd84a;margin-top:10px}
-#taulu{position:fixed;inset:0;display:grid;place-items:center;padding:12px;background:#0b3a5a99}
-#taulu>div{display:flex;flex-direction:column;gap:8px;width:min(100%,440px);max-height:100%;overflow:auto;background:var(--paper);border:4px solid var(--ink);border-radius:22px;padding:16px}
-#taulu h2{margin:0;font-size:28px;line-height:1.1;font-weight:800;text-align:center}
-#taulu p{margin:0;font-size:14px}
-#nimirivi{display:grid;grid-template-columns:1fr 1fr auto;gap:6px}
-#nimirivi span{grid-column:1/-1;font-size:14px}
-#taulu select,#taulu input{font:inherit;color:inherit;min-width:0;width:100%;min-height:44px;padding:4px 8px;border:3px solid var(--ink);border-radius:12px;background:#fff;user-select:text;-webkit-user-select:text}
-#taulu button{min-height:44px;padding:4px 14px;border:3px solid var(--ink);border-radius:12px;background:#fff}
+.ikkuna{position:fixed;inset:0;display:grid;place-items:center;padding:12px;background:#0b3a5a99}
+.ikkuna>*{display:flex;flex-direction:column;gap:8px;width:min(100%,440px);max-height:100%;overflow:auto;background:var(--paper);border:4px solid var(--ink);border-radius:22px;padding:16px}
+.ikkuna h2{margin:0;font-size:28px;line-height:1.1;font-weight:800;text-align:center}
+.ikkuna p{margin:0;font-size:14px}
+.ikkuna input{font:inherit;color:inherit;min-width:0;width:100%;min-height:44px;padding:4px 8px;border:3px solid var(--ink);border-radius:12px;background:#fff;user-select:text;-webkit-user-select:text}
+.ikkuna button{min-height:44px;padding:4px 14px;border:3px solid var(--ink);border-radius:12px;background:#fff}
 #listat{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 #listat button[aria-pressed=true]{background:#7fd3ff;font-weight:800}
 #rivit{flex:none;list-style:none;margin:0;padding:0;min-height:120px}
 #rivit li{display:grid;grid-template-columns:32px 1fr auto;gap:6px;padding:5px 8px;border-radius:10px;font-variant-numeric:tabular-nums}
 #rivit li.oma{background:#ffd84a}
 #rivit li.tyhja{display:block;text-align:center;padding:36px 8px}
-#taulu #sulje{background:var(--accent);border-radius:999px;font-weight:800;font-size:18px;flex:none;position:sticky;bottom:0}
-@media(max-height:480px){#taulu>div{width:min(100%,680px);padding:10px 14px}#taulu h2{font-size:20px}#listat{grid-template-columns:repeat(4,1fr)}#rivit{min-height:0}#rivit li.tyhja{padding:8px}#menu #pelaaja{margin-top:6px;min-height:36px;padding:2px 16px}}
+.ikkuna #sulje,.ikkuna #pelaa{background:var(--accent);border-radius:999px;font-weight:800;font-size:18px;flex:none}
+.ikkuna #sulje{position:sticky;bottom:0}
+@media(max-height:480px){#aloitus{place-items:start center}#taulu>div{width:min(100%,680px);padding:10px 14px}#taulu h2{font-size:20px}#listat{grid-template-columns:repeat(4,1fr)}#rivit{min-height:0}#rivit li.tyhja{padding:8px}#menu #tulokset{margin-top:6px;min-height:36px;padding:2px 16px}}
+.ikkuna label{font-size:15px}
+.ikkuna input{display:block;margin-top:3px;font-size:18px}
+.ikkuna #nimivirhe{min-height:20px;color:#a8391d}
+.ikkuna #salavaihto{min-height:44px;padding:0 6px;border:0;background:none;color:#1d6296;text-decoration:underline}

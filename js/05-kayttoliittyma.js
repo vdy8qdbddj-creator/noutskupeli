@@ -72,7 +72,7 @@ function dropPoop() {
   const c = ducks.filter(d => d.state === 'lost' && Math.hypot(d.x - x, d.z - z) < 32).length;
   say(c ? 'Sorsa haistoi houkutuskakan ja on tulossa!' : 'Tässä ei ole sorsia lähellä. Kokeile muualla!');
 }
-$('pick').onclick = e => { const b = e.target.closest('button'); if (!b) return; b.blur(); const i = +b.dataset.i; if (P.valittu) start(i); else { P.jatko = () => start(i); avaaTaulu(); } };
+$('pick').onclick = e => { const b = e.target.closest('button'); if (!b) return; b.blur(); const i = +b.dataset.i; kysyNimi(() => start(i)); };
 $('dogs').onclick = e => { const b = e.target.closest('button'); if (b) { b.blur(); swapDog(+b.dataset.i); } };
 $('more').onclick = () => { $('win').hidden = true; G.mode = 'play'; say(TASKS.some(t => t.item && !t.tehty) ? 'Sorsat ovat kotona. Kylällä on vielä tehtäviä!' : 'Kaikki tehtävät on tehty. Leikitään lisää!', 4); };
 $('again').onclick = () => { $('win').hidden = true; menu(); };
