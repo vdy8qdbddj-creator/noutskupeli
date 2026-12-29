@@ -60,7 +60,7 @@
               ".validate": "!newData.exists() || (newData.isNumber() && newData.val() >= -120 && newData.val() <= 120)"
             },
             "y": {
-              ".validate": "!newData.exists() || (newData.isNumber() && newData.val() >= -2 && newData.val() <= 40)"
+              ".validate": "!newData.exists() || (newData.isNumber() && newData.val() >= -2 && newData.val() <= 50)"
             },
             "h": {
               ".validate": "!newData.exists() || newData.isNumber()"
@@ -84,7 +84,10 @@
               ".validate": "!newData.exists() || newData.isBoolean()"
             },
             "carry": {
-              ".validate": "!newData.exists() || (newData.isNumber() && newData.val() >= -1 && newData.val() <= 5)"
+              ".validate": "!newData.exists() || (newData.isNumber() && newData.val() >= -1 && newData.val() <= 7)"
+            },
+            "kuu": {
+              ".validate": "!newData.exists() || newData.isBoolean()"
             },
             "item": {
               ".validate": "!newData.exists() || (newData.isString() && newData.val().matches(/^[a-z]{0,20}$/))"

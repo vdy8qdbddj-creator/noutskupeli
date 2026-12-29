@@ -17,8 +17,12 @@ function step(dt) {
     for (let k = 0; k < sub; k++) { G.x += Math.sin(G.h) * G.v * dt / sub; G.z += Math.cos(G.h) * G.v * dt / sub; if (H.st !== 'kick') push(G, 0.42, G.y); }
     if (!G.hinted && G.v > 3 && !G.air && Math.hypot(G.x - px, G.z - pz) < G.v * dt * 0.5 && obstacles.some(o => o.h < 1.4 && inside(o, G.x, G.z, 0.5))) { G.hinted = true; say('Tästä pääsee yli hyppäämällä!'); }
     G.jumpT = wantJump ? 0.15 : G.jumpT - dt; G.landT = G.air ? G.landT - dt : 0.1; wantJump = false; // pieni jousto napin ajoitukseen
-    if (G.jumpT > 0 && G.landT > 0 && !busy) { G.vy = SPEED.jump; G.jumpT = G.landT = 0; G.air = true; play('jump'); }
-    const under = floorAt(G.x, G.z, G.y); G.vy -= SPEED.gravity * dt; G.y += G.vy * dt; G.air = true;
+    if (G.jumpT > 0 && G.landT > 0 && !busy) {
+      let voima = SPEED.jump;
+      if (!WORLD.kuu && KUUSAVU.hyppy > 0) { voima = SPEED.jump * Math.sqrt(3); KUUSAVU.hyppy--; tallennaAvaruus(); paivitaPalkinnot(); say(KUUSAVU.hyppy ? `Iso hyppy! Jäljellä ${KUUSAVU.hyppy}.` : 'Viimeinen iso hyppy!', 2); }
+      G.vy = voima; G.jumpT = G.landT = 0; G.air = true; play('jump');
+    }
+    const under = floorAt(G.x, G.z, G.y); G.vy -= (WORLD.kuu ? SPEED.gravity / 3 : SPEED.gravity) * dt; G.y += G.vy * dt; G.air = true;
     if (G.y <= under.h && G.vy <= 0) {
       G.y = under.h;
       if (under.soft) { G.vy = 6.6; for (let k = 0; k < 5; k++) puff(G.x, G.z, G.y + 0.2, 2.5); } // pensas pomppauttaa
@@ -46,7 +50,7 @@ function step(dt) {
     D.head.rotation.set(G.sn * (0.75 + Math.sin(G.t * 25) * 0.08), G.sn * Math.sin(G.t * 7) * 0.4, Math.sin(G.t * 1.7) * 0.06 * (1 - amp)); D.head.position.y = 1.68 - G.sn * 0.45;
     D.tail.rotation.y = Math.sin(G.t * (G.carry ? 16 : 10)) * 0.55;
     // lammelle palautus
-    if (play_ && G.carry && Math.hypot(G.x, G.z) < PR + 2.6) {
+    if (play_ && !WORLD.kuu && G.carry && Math.hypot(G.x, G.z) < PR + 2.6) {
       if (typeof MP !== 'undefined' && MP.on) mpTuoSorsa();
       else {
         const d = G.carry, p = D.mouth.getAbsolutePosition(); G.carry = null; G.saved++; d.root.parent = null; d.root.scaling.setAll(DUCK_SCALE);
@@ -57,15 +61,22 @@ function step(dt) {
     // kamera pehmeästi perässä, ei seinien läpi
     const CD = 6.2 - G.ins * 0.9; let want = CD; for (let d = 1.2; d <= CD + 0.6; d += 0.4) { const x = G.x - Math.sin(G.h) * d, z = G.z - Math.cos(G.h) * d; if (obstacles.some(o => o.w && o.h > 3 && !o.noCam && inside(o, x, z, 0.5))) { want = Math.max(1.4, d - 0.7); break; } }
     camD += (want - camD) * (1 - Math.exp(-(want < camD ? 12 : 3) * dt));
-    const k = 1 - Math.exp(-5 * dt), hgt = 2.9 + Math.max(0, 6.2 - camD) * 0.35 + G.y * 0.4 + G.ins * 1.9;
+    const k = 1 - Math.exp(-5 * dt), hgt = 2.9 + Math.max(0, 6.2 - camD) * 0.35 + G.y * 0.4 + G.ins * 1.9 + (WORLD.kuu ? 0.7 : 0);
     V3.LerpToRef(cam.position, new V3(G.x - Math.sin(G.h) * camD, hgt, G.z - Math.cos(G.h) * camD), k, cam.position);
-    V3.LerpToRef(look, new V3(G.x + Math.sin(G.h) * (2 - G.ins * 1.2), 0.95 - G.ins * 0.35 + G.y * 0.5, G.z + Math.cos(G.h) * (2 - G.ins * 1.2)), Math.min(1, k * 1.6), look); cam.setTarget(look);
+    V3.LerpToRef(look, new V3(G.x + Math.sin(G.h) * (2 - G.ins * 1.2), 0.95 - G.ins * 0.35 + G.y * 0.5 + (WORLD.kuu ? 1.7 : 0), G.z + Math.cos(G.h) * (2 - G.ins * 1.2)), Math.min(1, k * 1.6), look); cam.setTarget(look);
   }
-  stepHunt(dt); stepHorses(dt); stepDucks(dt); stepCat(dt); stepPeople(dt); stepHouses(dt);
+  if (!WORLD.kuu) { stepHunt(dt); stepHorses(dt); stepDucks(dt); stepCat(dt); stepPeople(dt); stepHouses(dt); }
+  else { bubbles.forEach(b => b.hidden = true); $('meow').hidden = true; }
+  if (typeof stepAvaruus === 'function') stepAvaruus(dt);
   if (typeof stepMoninpeli === 'function') stepMoninpeli(dt);
   // valo-opaste
   const lead = G.mode === 'play' && (G.carry || G.item); beam.setEnabled(!!lead);
-  if (lead) {
+  if (lead && WORLD.kuu) {
+    beam.position.x = pinkMoon.x; beam.position.z = pinkMoon.z; beam.scaling.x = beam.scaling.z = 0.45;
+    beam.visibility = 0.8 + Math.sin(G.t * 3) * 0.2;
+    const dx = pinkMoon.x - G.x, dz = pinkMoon.z - G.z, l = Math.hypot(dx, dz) || 1;
+    trail.forEach((m, n) => { const f = ((G.t * 0.35 + n / trail.length) % 1); m.setEnabled(f * l > 0.8); m.scaling.setAll(0.7); m.position.set(G.x + dx * f, 0.45 + moonGroundH(G.x + dx * f, G.z + dz * f) + Math.sin(G.t * 5 - n) * 0.12, G.z + dz * f); });
+  } else if (lead) {
     const to = G.item ? people.find(p => p.c.id === G.item.giver) : null; beam.position.x = to ? to.x : 0; beam.position.z = to ? to.z : 0; beam.scaling.x = beam.scaling.z = to ? 0.35 : 1;
     beam.visibility = 0.8 + Math.sin(G.t * 3) * 0.2; const pts = route(G.x, G.z, 32); let di = 1.2 + (G.t * 4) % 2, acc = 0, n = 0;
     for (let i = 1; i < pts.length && n < trail.length; i++) { const l = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); while (acc + l >= di && n < trail.length) { const f = (di - acc) / l, m = trail[n++]; m.setEnabled(true); m.scaling.setAll(0.7); m.position.set(pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * f, 0.45 + Math.sin(G.t * 5 - di) * 0.12, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * f); di += 2; } acc += l; }
@@ -74,11 +85,11 @@ function step(dt) {
   for (const p of puffs) if (p.t > 0) { p.t -= dt; p.m.position.x += p.vx * dt; p.m.position.z += p.vz * dt; p.m.position.y += dt; p.m.scaling.setAll(Math.max(0.01, p.t / 0.6)); if (p.t <= 0) p.m.setEnabled(false); }
   // latvat pois kameran ja koiran välistä
   const cx = cam.position.x, cz = cam.position.z, dx = G.x - cx, dz = G.z - cz, l2 = dx * dx + dz * dz || 1;
-  for (const t of trees) { const f = Math.max(-0.1, Math.min(0.9, ((t.x - cx) * dx + (t.z - cz) * dz) / l2)), hide = Math.hypot(t.x - cx - dx * f, t.z - cz - dz * f) < 1.9 * t.s, g = hide ? 0 : 1; if (t.k !== g) { t.k += Math.sign(g - t.k) * Math.min(Math.abs(g - t.k), dt * 5); t.m.scaling.setAll(Math.max(0.001, t.s * t.k)); t.m.setEnabled(t.k > 0.02); } }
-  for (const c of clouds) { c.position.x += dt * 0.9; if (c.position.x > 130) c.position.x = -130; }
+  if (!WORLD.kuu) for (const t of trees) { const f = Math.max(-0.1, Math.min(0.9, ((t.x - cx) * dx + (t.z - cz) * dz) / l2)), hide = Math.hypot(t.x - cx - dx * f, t.z - cz - dz * f) < 1.9 * t.s, g = hide ? 0 : 1; if (t.k !== g) { t.k += Math.sign(g - t.k) * Math.min(Math.abs(g - t.k), dt * 5); t.m.scaling.setAll(Math.max(0.001, t.s * t.k)); t.m.setEnabled(t.k > 0.02); } }
+  if (!WORLD.kuu) for (const c of clouds) { c.position.x += dt * 0.9; if (c.position.x > 130) c.position.x = -130; }
   sun.position.set(G.x - sunDir.x * 60 + Math.sin(G.h) * 12, -sunDir.y * 60, G.z - sunDir.z * 60 + Math.cos(G.h) * 12);
 }
 menu(); $('load').remove();
 addEventListener('resize', () => { engine.resize(); if (G.mode !== 'menu') score(); });
-window.sorsapeli = {P, get tulokset() { return tulokset; }, jono, ajot, LISTAT, avaaTaulu, suljeTaulu, piirra, cat, gadget, useGadget, setGadget, cam, dogs, G, H, HUNT, ARENA, owner, cakes, horses, joyIn, ducks, people, TASKS, obstacles, inside, floorAt, press: () => { wantJump = true; }, step, scene, engine, start, skill, swapDog, pondField, wall, route, LEVEL, keys, MP, luoHuone, liityHuoneeseen, aloitaHuone, poistuHuoneesta};
+window.sorsapeli = {P, get tulokset() { return tulokset; }, jono, ajot, LISTAT, avaaTaulu, suljeTaulu, piirra, cat, gadget, useGadget, setGadget, cam, dogs, G, H, HUNT, ARENA, owner, cakes, horses, joyIn, ducks, people, TASKS, obstacles, inside, floorAt, press: () => { wantJump = true; }, step, scene, engine, start, skill, swapDog, pondField, wall, route, LEVEL, keys, MP, luoHuone, liityHuoneeseen, aloitaHuone, poistuHuoneesta, WORLD, MOON, spaceDucks, KUUSAVU, meneKuuhun, palaaMaahan, earthPortal, moonPortal, pinkMoon};
 engine.runRenderLoop(() => { step(Math.min(engine.getDeltaTime() / 1000, 0.05)); scene.render(); });

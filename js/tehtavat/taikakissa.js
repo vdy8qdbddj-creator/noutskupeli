@@ -23,6 +23,7 @@ function catCaught() {
 }
 function useGadget() {
   if (G.mode !== 'play' || !gadget.on || gadget.t > 0) return;
+  if (typeof WORLD !== 'undefined' && WORLD.kuu) return say('Vekotin toimii vain kotikylässä.');
   if (H.st === 'on' || H.st === 'kick') return say('Ei nyt, kakkajahti on kesken!');
   if (G.carry || G.item) return say('Suu on täynnä! Vie saalis ensin perille.');
   const d = ducks.filter(q => q.state === 'lost').sort((a, b) => V(b) - V(a))[0]; if (!d) return say('Kaikki sorsat on jo löydetty!');

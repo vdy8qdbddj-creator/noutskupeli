@@ -9,8 +9,8 @@ Pelin voi avata tietokoneella kaksoisnapsauttamalla `index.html`-tiedostoa. Verk
 | Haluan muuttaa | Tiedosto |
 |---|---|
 | Koiria, ihmisiä, repliikkejä, noutotehtäviä, nopeuksia, ääniä | `js/01-asetukset.js` |
-| Kylää, kaupunkia, puistoa tai tallia | `js/alueet/` |
-| Kakkajahtia, taikakissaa tai sorsia | `js/tehtavat/` |
+| Kylää, kaupunkia, puistoa, tallia tai kuuta | `js/alueet/` |
+| Kakkajahtia, taikakissaa, sorsia tai avaruussorsia | `js/tehtavat/` |
 | Koirien ja muiden hahmojen ulkonäköä | `js/04-hahmot.js` |
 | Tuloslistoja | `LISTAT` tiedostossa `js/01-asetukset.js` |
 | Tulostaulun toimintaa | `js/tulostaulu.js` |
@@ -21,7 +21,7 @@ Pelin voi avata tietokoneella kaksoisnapsauttamalla `index.html`-tiedostoa. Verk
 ## Uusi alue tai tehtävä
 
 - **Noutotehtävä:** kopioi `tohveli`-rivi kohdassa `TASKS` (`js/01-asetukset.js`) ja lisää uusi esine kohtaan `ITEMS` (`js/04-hahmot.js`).
-- **Alue:** tee uusi tiedosto kansioon `js/alueet/` ja lisää se `index.html`-tiedostoon ennen riviä `kasvit.js`.
+- **Alue:** tee uusi tiedosto kansioon `js/alueet/` ja lisää se `index.html`-tiedostoon ennen riviä `kasvit.js`. Kuu on poikkeus: `kuu.js` tulee `kasvit.js`-tiedoston jälkeen.
 - **Muu tehtävä:** tee uusi tiedosto kansioon `js/tehtavat/`, lisää se `index.html`-tiedostoon ennen riviä `07-pelisilmukka.js` ja kutsu sitä funktiossa `step`.
 
 Tiedostojen järjestys `index.html`:ssä on tärkeä.

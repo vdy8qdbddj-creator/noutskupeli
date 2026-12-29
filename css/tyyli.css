@@ -55,6 +55,8 @@ button:focus-visible{outline:4px solid var(--water);outline-offset:2px}
 #score .kello{display:inline-block;background:#ffd84a;border-radius:8px;padding:0 6px;font-weight:800;font-variant-numeric:tabular-nums}
 #score .avaa{color:#1d6296}
 #menu #tulokset,#menu #luohuone,#menu #liity{margin-top:10px;min-height:44px;padding:6px 18px;border:3px solid var(--ink);border-radius:999px;background:#ffd84a;font-weight:800;pointer-events:auto}
+#merkki,#hyppyja{display:inline-block;margin:8px 0 0;background:#1b2450;color:#fff8dc;border:3px solid var(--ink);border-radius:999px;padding:4px 12px;font-weight:800}
+#hyppyja{position:absolute;top:78px;left:10px;margin:0;background:#fff3d9;color:var(--ink);pointer-events:none}
 #monin{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;pointer-events:auto}
 #menu #luohuone{background:#7fd3ff}
 #menu #liity{background:#fff}

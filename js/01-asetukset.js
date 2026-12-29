@@ -46,6 +46,7 @@ const LISTAT = [
   {id: 'kpl_kakkajahti', nimi: 'Kakkajahti', ohje: 'Montako hevosenkakkaa ehdit kerätä maneesista?'},
   {id: 'aika_taikakissa', nimi: 'Taikakissa', ohje: 'Aika alkaa, kun näet kissan, ja päättyy kolmanteen kiinniottoon.'},
   {id: 'aika_tohveli', nimi: 'Tohveli', ohje: 'Aika alkaa Mummon pyynnöstä ja päättyy, kun tohveli on perillä.'},
+  {id: 'aika_avaruussorsat', nimi: 'Avaruus', ohje: 'Aika alkaa ensimmäisestä avaruussorsasta ja päättyy, kun kaikki kahdeksan ovat vaaleanpunaisella planeetalla.'},
 ];
 // Sääntö: jokaisella tehtävällä on aika tai kappalemäärä ja oma tuloslista. Tehtävän id: vain pieniä kirjaimia a-z.
 for (const t of TASKS) if (t.item) { t.lista = 'aika_' + t.id; if (!LISTAT.some(l => l.id === t.lista)) LISTAT.push({id: t.lista, nimi: t.name, ohje: 'Aika alkaa pyynnöstä ja päättyy, kun esine on perillä.'}); }
@@ -63,3 +64,6 @@ const LEVEL = {
   },
 };
 const SPEED = {walk: 5.6, run: 9.4, back: 3, turn: 2.6, jump: 9, gravity: 22};
+// Kuu: portaali maneesin takana, matala painovoima ja oma säde.
+const WORLD = {kuu: false, cool: 0, saved: 0, palkittu: false};
+const MOON = {radius: 34, portal: {x: 0, z: -16}, earthPortal: {x: -22, z: -76.5}, pink: {x: 3.2, z: 7.4}, hill: {x: 13.5, z: -6.5, r: 7.2, h: 3.5}};
