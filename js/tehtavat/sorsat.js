@@ -56,6 +56,7 @@ function finish() {
   if (yhteinen && P.nimi) { const vanha = P.nimi; P.nimi = mpJoukkue() || vanha; var tulos = MP.host ? tehtavaValmis('aika_sorsat') : (MP.tulos || ''); P.nimi = vanha; }
   else var tulos = tehtavaValmis('aika_sorsat');
   score(); play('win');
+  $('win').querySelector('h2').textContent = 'Kaikki sorsat turvassa!';
   $('wintext').textContent = yhteinen ? `Joukkue nouti kaikki kuusi sinisorsaa kotiin. Aika ${tulos} Seikkailu jatkuu, jos haluatte!` : `Koirat noutivat kaikki kuusi sinisorsaa kotiin. Aika ${tulos} Seikkailu jatkuu, jos haluatte!`;
   document.querySelectorAll('#win i').forEach(i => i.remove());
   $('win').insertAdjacentHTML('afterbegin', Array.from({length: 36}, (_, i) => `<i style="left:${i * 2.8}%;background:${PET[i % 5]};animation-delay:-${(i * 1.7) % 4}s"></i>`).join(''));

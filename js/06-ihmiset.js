@@ -1,6 +1,7 @@
 /* ===== 7. PELISILMUKKA ===== */
 function push(o, r, y) { // työntää kohteen ulos esteistä
-  for (const b of obstacles) {
+  const lista = typeof WORLD !== 'undefined' && WORLD.kuu ? moonObstacles : obstacles;
+  for (const b of lista) {
     if (y > b.h - 0.3) continue;
     if (b.r) { const dx = o.x - b.x, dz = o.z - b.z, d = Math.hypot(dx, dz), m = b.r + r; if (d < m && d > 1e-4) { o.x = b.x + dx / d * m; o.z = b.z + dz / d * m; } continue; }
     const hx = b.w / 2, hz = b.d / 2, dx = o.x - b.x, dz = o.z - b.z;
@@ -10,9 +11,15 @@ function push(o, r, y) { // työntää kohteen ulos esteistä
     if (d > 1e-4) { o.x = b.x + cx + (dx - cx) / d * r; o.z = b.z + cz + (dz - cz) / d * r; }
     else if (hx - Math.abs(dx) < hz - Math.abs(dz)) o.x = b.x + Math.sign(dx || 1) * (hx + r); else o.z = b.z + Math.sign(dz || 1) * (hz + r);
   }
-  const d = Math.hypot(o.x, o.z); if (d > LEVEL.radius) { o.x *= LEVEL.radius / d; o.z *= LEVEL.radius / d; }
+  const raja = typeof WORLD !== 'undefined' && WORLD.kuu ? MOON.radius : LEVEL.radius;
+  const d = Math.hypot(o.x, o.z); if (d > raja) { o.x *= raja / d; o.z *= raja / d; }
 }
 function floorAt(x, z, y) { // korkein alusta koiran alla
+  if (typeof WORLD !== 'undefined' && WORLD.kuu) {
+    let f = {h: moonGroundH(x, z)};
+    for (const o of moonObstacles) if (!o.thin && o.h > f.h && y >= o.h - 0.35 && inside(o, x, z, 0.12)) f = o;
+    return f;
+  }
   let f = {h: 0}; for (const o of obstacles) if (!o.thin && o.h < 2.2 && o.h > f.h && y >= o.h - 0.3 && inside(o, x, z, 0.12)) f = o; return f;
 }
 function taskDone(t, p) {

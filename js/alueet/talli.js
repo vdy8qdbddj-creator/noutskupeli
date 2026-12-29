@@ -28,7 +28,7 @@ const STALLS = [-35.6, -32, -28.4]; // hevoset kurkistavat näistä
   const top = meld([gable(w + 0.02, 3.6, d - 0.05, OUT, [x, H, z]), gable(w + 1.6, 4, d + 1.4, '#5b6f8a', [x, H + 0.12, z])], 0.05);
   const plate = sign('MANEESI', x, 5.7, z + b + 0.86, Math.PI, 6); plate.parent = top;
   openHouses.push({x, z, w, d, walls, top, view: 0.55});
-  keepFree.push({x, z, w: w + 5, d: d + 6}, {x: -30, z: -36, w: 22, d: 22}, {x: -13, z: -34, w: 15, d: 15}, {x: -22.5, z: -22, w: 5, d: 44});
+  keepFree.push({x, z, w: w + 5, d: d + 6}, {x: -30, z: -36, w: 22, d: 22}, {x: -13, z: -34, w: 15, d: 15}, {x: -22.5, z: -22, w: 5, d: 44}, {x: -22, z: -76, w: 14, d: 16});
   rug(x, z, w - 0.1, d - 0.1, '#e9d3a2', 0.06); rug(x, z, w - 5.4, d - 5.4, '#e2c890', 0.075); rug(x, z, w - 8, d - 8, '#e9d3a2', 0.09);
   JUMPS.forEach(([jx, jz], k) => {
     const p = [];
@@ -55,4 +55,5 @@ const STALLS = [-35.6, -32, -28.4]; // hevoset kurkistavat näistä
   S(-13, -34, box(2.2, 0.55, 0.8, '#6d6a80', [-9, 0.35, -38.8]), box(1.9, 0.1, 0.55, '#8fdcff', [-9, 0.62, -38.8])); block(-9, -38.8, 2.2, 0.8, 0.65);
   // polut kylästä ja puistosta tallille
   rug(-22.5, -24, 3.4, 44, DIRT, 0.055); rug(-39, -27.6, 33, 3, DIRT, 0.05); rug(-29, -42.3, 16, 5.6, DIRT, 0.045);
+  rug(-22, -76, 3.2, 14, DIRT, 0.05);
 }

@@ -109,7 +109,7 @@ function kuunteleHuone() {
   es.onerror = () => {};
 }
 function omaTila() {
-  return {avain: MP.avain, nimi: P.nimi, koira: G.dog, liittyi: MP.liittyi, syke: nyt(), x: +G.x.toFixed(2), z: +G.z.toFixed(2), y: +G.y.toFixed(2), h: +G.h.toFixed(3), v: +G.v.toFixed(2), ph: +G.ph.toFixed(2), air: !!G.air, squat: G.squat > 0, sniff: G.sniff > 0, zoom: G.zoom > 0, carry: G.carry ? ducks.indexOf(G.carry) : -1, item: G.item ? G.item.id : '', pyynto: MP.pyynto || ''};
+  return {avain: MP.avain, nimi: P.nimi, koira: G.dog, liittyi: MP.liittyi, syke: nyt(), x: +G.x.toFixed(2), z: +G.z.toFixed(2), y: +G.y.toFixed(2), h: +G.h.toFixed(3), v: +G.v.toFixed(2), ph: +G.ph.toFixed(2), air: !!G.air, squat: G.squat > 0, sniff: G.sniff > 0, zoom: G.zoom > 0, carry: G.carry ? (WORLD.kuu ? spaceDucks.indexOf(G.carry) : ducks.indexOf(G.carry)) : -1, kuu: !!WORLD.kuu, item: G.item ? G.item.id : '', pyynto: MP.pyynto || ''};
 }
 async function lahetaOma(heti) {
   if (!MP.on) return;
@@ -126,7 +126,7 @@ function varmistaKaveri(id, p) {
   if (v.koiraMalli !== (p.koira | 0) && G.mode === 'play') { /* ulkonäkö valitaan alussa */ }
   v.nimi = p.nimi; v.koiraI = p.koira | 0; v.elossa = tuore(p.syke, 14000);
   v.nimilappu.textContent = nimi(p.nimi);
-  v.buf.push({t: nyt(), x: p.x || 0, z: p.z || -17, y: p.y || 0, h: p.h || 0, v: p.v || 0, ph: p.ph || 0, air: !!p.air, squat: !!p.squat, sniff: !!p.sniff, zoom: !!p.zoom, carry: p.carry ?? -1, item: p.item || ''});
+    v.buf.push({t: nyt(), x: p.x || 0, z: p.z || -17, y: p.y || 0, h: p.h || 0, v: p.v || 0, ph: p.ph || 0, air: !!p.air, squat: !!p.squat, sniff: !!p.sniff, zoom: !!p.zoom, carry: p.carry ?? -1, kuu: !!p.kuu, item: p.item || ''});
   if (v.buf.length > 8) v.buf.shift();
   return v;
 }
@@ -136,15 +136,18 @@ function paivitaVieraat() {
   for (const [id, p] of Object.entries(pelaajat)) {
     if (!p || id === MP.id) continue;
     nahdyt.add(id); const v = varmistaKaveri(id, p);
-    v.koira.root.setEnabled(G.mode === 'play' || G.mode === 'win' || G.mode === 'tauko');
+    v.koira.root.setEnabled((G.mode === 'play' || G.mode === 'win' || G.mode === 'tauko') && !!v.buf.at(-1)?.kuu === !!WORLD.kuu);
   }
   for (const v of MP.vieraat) if (!nahdyt.has(v.id)) { v.elossa = false; v.koira.root.setEnabled(false); v.nimilappu.hidden = true; }
 }
+const sKuussa = v => !!(v.buf[v.buf.length - 1] && v.buf[v.buf.length - 1].kuu);
 function piirraVieraat(dt) {
   const t = nyt() - 90;
   for (const v of MP.vieraat) {
-    if (!v.elossa || (G.mode !== 'play' && G.mode !== 'win' && G.mode !== 'tauko')) { v.koira.root.setEnabled(false); v.nimilappu.hidden = true; continue; }
+    if (!v.elossa || (G.mode !== 'play' && G.mode !== 'win' && G.mode !== 'tauko') || !!sKuussa(v) !== !!WORLD.kuu) { v.koira.root.setEnabled(false); v.nimilappu.hidden = true; continue; }
     v.koira.root.setEnabled(true);
+    if (!v.kypara && typeof teeKypara === 'function') v.kypara = teeKypara(v.koira.head, 0.08, 1.22);
+    if (v.kypara) v.kypara.setEnabled(!!WORLD.kuu);
     let a = v.buf[0], b = v.buf[v.buf.length - 1];
     for (let i = 0; i < v.buf.length - 1; i++) if (v.buf[i].t <= t && v.buf[i + 1].t >= t) { a = v.buf[i]; b = v.buf[i + 1]; break; }
     const k = a && b && b.t > a.t ? Math.max(0, Math.min(1, (t - a.t) / (b.t - a.t))) : 1, s = b || a || v;
@@ -157,7 +160,8 @@ function piirraVieraat(dt) {
     else { L[0].rotation.x = L[3].rotation.x = sn * 0.7 * amp; L[1].rotation.x = L[2].rotation.x = -sn * 0.7 * amp; }
     D.rig.position.y = Math.abs(Math.cos(v.ph)) * 0.12 * amp - (s.squat ? 0.18 : 0); D.tail.rotation.y = Math.sin(G.t * 10) * 0.55;
     D.head.rotation.set(s.sniff ? 0.75 : 0, 0, 0);
-    if (s.carry >= 0 && ducks[s.carry]) { const d = ducks[s.carry]; d.state = 'carry'; d.root.parent = D.mouth; d.root.position.set(0, -0.12, 0.06); d.root.rotation.set(0, Math.PI / 2, 0); d.root.scaling.setAll(1.15); }
+    if (s.carry >= 0 && s.kuu && spaceDucks[s.carry]) { const d = spaceDucks[s.carry]; d.state = 'carry'; d.root.parent = D.mouth; d.root.position.set(0, -0.12, 0.06); d.root.rotation.set(0, Math.PI / 2, 0); d.root.scaling.setAll(1.15); d.root.setEnabled(true); }
+    else if (s.carry >= 0 && ducks[s.carry]) { const d = ducks[s.carry]; d.state = 'carry'; d.root.parent = D.mouth; d.root.position.set(0, -0.12, 0.06); d.root.rotation.set(0, Math.PI / 2, 0); d.root.scaling.setAll(1.15); }
     if (s.item) { const task = TASKS.find(q => q.id === s.item); if (task) { task.root.parent = D.mouth; task.root.position.set(0, -0.1, 0.05); task.root.setEnabled(true); } }
     const p = V3.Project(new V3(v.x, 2.3 + v.y, v.z), B.Matrix.IdentityReadOnly, scene.getTransformMatrix(), cam.viewport);
     const show = p.z > 0 && p.z < 1; v.nimilappu.hidden = !show;
@@ -178,7 +182,9 @@ function kokoaMaailma() {
     q: TASKS.filter(t => t.item).map(t => [t.id, t.st, t.x || 0, t.z || 0, t.y || 0, t.tehty ? 1 : 0]),
     h: {st: H.st, n: H.n, t: H.t, cakes: cakes.map(c => c.on ? [+c.x.toFixed(2), +c.z.toFixed(2)] : 0), ox: owner.x, oz: owner.z},
     c: {x: cat.x, z: cat.z, n: cat.n, seen: cat.seen, gone: cat.gone, run: cat.run, ang: cat.ang},
-    g: gadget.on, ajat: Object.fromEntries(ajot), voitettu: G.mode === 'win' || G.saved >= 6
+    g: gadget.on, ajat: Object.fromEntries(ajot), voitettu: G.mode === 'win' || G.saved >= 6,
+    a: spaceDucks.map(d => [d.state, +d.x.toFixed(2), +d.y.toFixed(2), +d.z.toFixed(2), +(d.ang || 0).toFixed(2), +d.t.toFixed(2)]),
+    as: WORLD.saved
   };
 }
 function sovellaMaailma(m) {
@@ -187,7 +193,7 @@ function sovellaMaailma(m) {
   if (m.d) listaksi(m.d).forEach((r, i) => {
     const d = ducks[i]; if (!d || !r) return;
     const st = r[0];
-    if (st === 'lost' && G.carry !== d && MP.otto['s' + i] !== MP.id) { d.state = 'lost'; d.x = r[1]; d.z = r[2]; d.ang = r[3]; d.hx = r[4]; d.hz = r[5]; d.root.parent = null; d.root.setEnabled(true); d.root.position.set(d.x, 0, d.z); d.root.rotation.set(0, d.ang, 0); d.root.scaling.setAll(DUCK_SCALE); }
+    if (st === 'lost' && G.carry !== d && MP.otto['s' + i] !== MP.id) { d.state = 'lost'; d.x = r[1]; d.z = r[2]; d.ang = r[3]; d.hx = r[4]; d.hz = r[5]; d.root.parent = null; d.root.setEnabled(!WORLD.kuu); d.root.position.set(d.x, 0, d.z); d.root.rotation.set(0, d.ang, 0); d.root.scaling.setAll(DUCK_SCALE); }
     else if (st === 'swim' || st === 'drop') { if (d.state !== 'swim' && d.state !== 'drop') { d.state = 'drop'; d.t = 0; d.tx = r[1]; d.tz = r[2]; } }
     else if (st === 'carry' && G.carry !== d) d.state = 'carry';
   });
@@ -196,6 +202,15 @@ function sovellaMaailma(m) {
   if (m.c) { Object.assign(cat, {x: m.c.x, z: m.c.z, n: m.c.n, seen: m.c.seen, gone: m.c.gone, run: m.c.run, ang: m.c.ang}); }
   if (m.ajat) { ajot.clear(); for (const [id, s] of Object.entries(m.ajat)) ajot.set(id, s); }
   if (m.voitettu && G.mode === 'play' && G.saved >= 6) finish();
+  if (typeof m.as === 'number') WORLD.saved = m.as;
+  if (m.a) listaksi(m.a).forEach((r, i) => {
+    const d = spaceDucks[i]; if (!d || !r) return;
+    const st = r[0];
+    if (st === 'fly' && G.carry !== d && MP.otto['a' + i] !== MP.id) { d.state = 'fly'; d.x = r[1]; d.y = r[2]; d.z = r[3]; d.ang = r[4]; d.t = r[5]; d.root.parent = null; d.root.setEnabled(WORLD.kuu); }
+    else if (st === 'home') { d.state = 'home'; d.root.setEnabled(false); }
+    else if (st === 'carry' && G.carry !== d) d.state = 'carry';
+  });
+  if (m.as >= 8 && G.mode === 'play' && WORLD.kuu && !WORLD.palkittu) avaruusValmis();
   score();
 }
 async function yritaOtto(esine) {
@@ -248,6 +263,35 @@ function synkkaaOtot() {
     else if (!o && d.state === 'carry' && G.carry !== d) { d.state = 'lost'; d.root.parent = null; d.root.setEnabled(true); }
   });
   G.saved = ducks.filter((_, i) => MP.otto['s' + i] === 'kotona').length;
+  spaceDucks.forEach((d, i) => {
+    const o = MP.otto['a' + i];
+    if (o === 'kotona' && d.state !== 'home') {
+      if (G.carry === d) G.carry = null;
+      d.root.parent = null; d.root.scaling.setAll(DUCK_SCALE); d.state = 'home'; d.root.setEnabled(false);
+    } else if (o && o !== 'kotona' && o !== MP.id && d.state === 'fly') d.state = 'carry';
+    else if (!o && d.state === 'carry' && G.carry !== d) { d.state = 'fly'; d.root.parent = null; d.root.setEnabled(WORLD.kuu); }
+  });
+  WORLD.saved = spaceDucks.filter((_, i) => MP.otto['a' + i] === 'kotona').length;
+  if (WORLD.saved >= 8 && G.mode === 'play' && !WORLD.palkittu) avaruusValmis();
+}
+async function mpNappaaAvaruus(i) {
+  if (G.carry || G.item || MP.lukko) return;
+  if (!await yritaOtto('a' + i)) return;
+  const d = spaceDucks[i]; if (!d || d.state !== 'fly' && d.state !== 'carry') { await vapautaOtto('a' + i); return; }
+  aloitaAika('aika_avaruussorsat'); G.carry = d; d.state = 'carry'; d.root.parent = dogs[G.dog].mouth; d.root.position.set(0, -0.12, 0.06); d.root.rotation.set(0, Math.PI / 2, 0); d.root.scaling.setAll(1.15); play('pickup'); say('Avaruussorsa hellästi suussa. Vie se vaaleanpunaiselle planeetalle!', 4);
+}
+async function mpTuoAvaruus() {
+  if (!G.carry || MP.vie) return;
+  MP.vie = true;
+  const i = spaceDucks.indexOf(G.carry), d = G.carry;
+  try { await fbPut('/otto/a' + i, 'kotona'); } catch (e) {}
+  G.carry = null; d.root.parent = null; d.root.scaling.setAll(DUCK_SCALE); d.state = 'home'; d.root.setEnabled(false);
+  if (MP.host) WORLD.saved = spaceDucks.filter((_, k) => MP.otto['a' + k] === 'kotona' || k === i).length;
+  else WORLD.saved++;
+  MP.otto['a' + i] = 'kotona'; MP.vie = false;
+  score(); play('splash');
+  if (WORLD.saved < 8) say(`Avaruussorsa on turvassa! Vielä ${8 - WORLD.saved} etsittävänä.`);
+  else avaruusValmis();
 }
 async function mpNappaaEsine(t) {
   if (G.carry || G.item) return;

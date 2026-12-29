@@ -43,10 +43,11 @@ function start(i, mp) {
   const paikat = mp && mp.paikat ? mp.paikat : Object.values(LEVEL.spots).flatMap(pickTwo);
   [...(Array.isArray(paikat) ? paikat : Object.values(paikat))].forEach((p, k) => { const x = Array.isArray(p) ? p[0] : (p[0] ?? p.x), z = Array.isArray(p) ? p[1] : (p[1] ?? p.z); const d = ducks[k]; if (!d) return; d.root.parent = null; d.root.rotation.set(0, 0, 0); d.root.scaling.setAll(DUCK_SCALE); d.root.setEnabled(true); Object.assign(d, {state: 'lost', x, z, hx: x, hz: z, tx: x, tz: z, wait: Math.random() * 3}); });
   $('menu').hidden = true; $('win').hidden = true; $('hud').hidden = false; if ($('aula')) $('aula').hidden = true;
-  choose(i); say(mp ? 'Yhteispeli alkoi! Auttakaa toisianne.' : 'Etsi sorsia, juttele ihmisille ja käy tallilla kylän vieressä!', 5);
+  choose(i); say(mp ? 'Yhteispeli alkoi! Auttakaa toisianne.' : 'Etsi sorsia, juttele ihmisille ja käy tallilla. Maneesin takana on portaali kuuhun!', 5);
 }
 function menu() {
   G.mode = 'menu'; dogs.forEach((d, i) => { d.root.setEnabled(true); d.root.position.set((i - 1) * 1.02, 0, i === 1 ? -17.26 : -17); d.root.rotation.y = Math.PI + (i - 1) * 0.2; d.rig.position.y = 0; }); setGadget(false); wings.forEach(w => w.setEnabled(false));
+  if (typeof paivitaPalkinnot === 'function') paivitaPalkinnot();
   ducks.forEach((d, i) => { d.state = 'swim'; d.t = i * 1.05; });
   if (typeof MP !== 'undefined') for (const v of MP.vieraat || []) v.koira.root.setEnabled(false);
   $('menu').hidden = false; $('hud').hidden = true; if ($('dogs')) $('dogs').hidden = false; if ($('poistu')) $('poistu').hidden = true;
