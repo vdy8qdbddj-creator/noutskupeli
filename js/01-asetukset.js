@@ -55,7 +55,7 @@ const NIMET = {
   loppu: ['Tassu', 'Kuono', 'Häntä', 'Noutaja', 'Noutsku', 'Sorsa', 'Pentu', 'Karvakorva', 'Luu', 'Vekotin', 'Hepuli', 'Nenä', 'Kissa', 'Heppa', 'Haukku', 'Keksi'],
 };
 // Yhteinen tuloslista: Firebase Realtime Databasen osoite. Tyhjä = tulokset vain omalla laitteella.
-const TULOSPALVELU = '';
+const TULOSPALVELU = 'https://noutskupeli-default-rtdb.europe-west1.firebasedatabase.app';
 // Äänet: lisää tiedoston nimi, esim. quack: 'kvaak.mp3'. Tyhjä = ei ääntä.
 const SOUNDS = {quack: '', pickup: '', splash: '', skill: '', jump: '', win: '', miau: '', vekotin: ''};
 // Kenttä: joka alueelta arvotaan kaksi piilopaikkaa [x, z]. Lampi on kohdassa 0, 0.
