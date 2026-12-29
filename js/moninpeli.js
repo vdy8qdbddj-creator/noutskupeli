@@ -15,23 +15,29 @@ const uusiKoodi = () => Array.from({length: 4}, () => KOODIABC[Math.random() * K
 const koodiOk = k => /^[A-HJ-NP-Z2-9]{4}$/.test(k);
 const nyt = () => Date.now();
 const tuore = (t, raja = 12000) => t && nyt() - t < raja;
-async function fbHae(polku) {
-  const r = await fetch(peliOsoite(polku), {cache: 'no-store'});
-  if (r.status === 401 || r.status === 403) throw new Error('saannot');
-  if (!r.ok) throw new Error('verkko');
+function fbLoki(laji, tapa, polku, tila, teksti) { console.warn('Yhteispeli', laji, tapa, polku || '/', tila, teksti || ''); }
+async function fbVastaus(tapa, polku, data) {
+  const r = await fetch(peliOsoite(polku), {method: tapa, cache: 'no-store', headers: data === undefined ? undefined : {'Content-Type': 'application/json'}, body: data === undefined ? undefined : JSON.stringify(data)});
+  if (r.status === 401 || r.status === 403) {
+    const teksti = await r.text().catch(() => '');
+    fbLoki('saannot tai tarkistus', tapa, polku, r.status, teksti.replace(/\s+/g, ' ').slice(0, 180));
+    throw new Error('saannot');
+  }
+  if (!r.ok) { fbLoki('verkko', tapa, polku, r.status, ''); throw new Error('verkko'); }
   return r.json();
 }
-async function fbPut(polku, data) {
-  const r = await fetch(peliOsoite(polku), {method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data)});
-  if (r.status === 401 || r.status === 403) throw new Error('saannot');
-  if (!r.ok) throw new Error('verkko');
-  return r.json();
-}
-async function fbPatch(polku, data) {
-  const r = await fetch(peliOsoite(polku), {method: 'PATCH', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data)});
-  if (!r.ok) throw new Error(r.status === 401 || r.status === 403 ? 'saannot' : 'verkko');
-}
+async function fbHae(polku) { return fbVastaus('GET', polku); }
+async function fbPut(polku, data) { return fbVastaus('PUT', polku, data); }
+async function fbPatch(polku, data) { return fbVastaus('PATCH', polku, data); }
 async function fbPoista(polku) { try { await fetch(peliOsoite(polku), {method: 'DELETE'}); } catch (e) {} }
+const PELAAJIA_MAX = 4, PAIKKOJA_MAX = 6;
+const pelaajaMaara = pelaajat => Object.values(pelaajat || {}).filter(p => p && p.nimi).length;
+async function fbHaeEtag(polku) {
+  const r = await fetch(peliOsoite(polku), {cache: 'no-store', headers: {'X-Firebase-ETag': 'true'}});
+  if (r.status === 401 || r.status === 403) throw new Error('saannot');
+  if (!r.ok) throw new Error('verkko');
+  return {data: await r.json(), etag: r.headers.get('ETag') || r.headers.get('etag')};
+}
 async function fbLukitse(esine, arvo) { // Firebase-tapahtuma: kirjoitus onnistuu vain, jos arvo ei ole ehtinyt muuttua
   const url = peliOsoite('/otto/' + esine);
   for (let k = 0; k < 4; k++) {
@@ -52,7 +58,7 @@ async function fbLukitse(esine, arvo) { // Firebase-tapahtuma: kirjoitus onnistu
   const uudestaan = await fbHae('/otto/' + esine); return uudestaan === arvo;
 }
 function mpVirhe(e) {
-  const t = e && e.message === 'saannot' ? 'Yhteispeli tarvitsee Firebasen uudet säännöt. Pyydä aikuista päivittämään ne.' : 'Verkkoon ei saada yhteyttä. Yritä hetken päästä uudelleen.';
+  const t = e && e.message === 'saannot' ? 'Huoneen tietoja ei saatu tallennettua. Yritä uudelleen tai pyydä aikuista katsomaan konsolia.' : 'Verkkoon ei saada yhteyttä. Yritä hetken päästä uudelleen.';
   say(t, 5); if ($('aulavirhe')) $('aulavirhe').textContent = t; if ($('liityvirhe')) $('liityvirhe').textContent = t;
 }
 function mpNimet() { return Object.values((MP.data && MP.data.pelaajat) || {}).filter(p => p && nimiOk(p.nimi)); }
@@ -99,7 +105,7 @@ function kuunteleHuone() {
   };
   es.addEventListener('put', e => { try { const d = JSON.parse(e.data); paivita(d.path, d.data, false); } catch (err) {} });
   es.addEventListener('patch', e => { try { const d = JSON.parse(e.data); paivita(d.path, d.data, true); } catch (err) {} });
-  es.addEventListener('cancel', () => mpVirhe({message: 'saannot'}));
+  es.addEventListener('cancel', e => { fbLoki('kuuntelu estetty', 'LISTEN', '', 401, e && e.data); mpVirhe({message: 'saannot'}); });
   es.onerror = () => {};
 }
 function omaTila() {
@@ -270,6 +276,8 @@ function siivoaPoistuneet() {
     fbPoista('/pelaajat/' + id);
     for (const [e, kuka] of Object.entries(MP.otto || {})) if (kuka === id) fbPut('/otto/' + e, '').catch(() => {});
   }
+  const jarj = Object.entries(pelaajat).filter(([, p]) => p && p.nimi && tuore(p.syke, 14000)).sort((a, b) => (a[1].liittyi || 0) - (b[1].liittyi || 0) || a[0].localeCompare(b[0]));
+  for (const [id] of jarj.slice(PELAAJIA_MAX)) if (id !== MP.id) fbPoista('/pelaajat/' + id);
   if (!tuore(MP.data.syke, 20000) && MP.data.isanta !== MP.id) {
     const jaljella = Object.entries(pelaajat).filter(([, p]) => p && tuore(p.syke, 14000)).sort((a, b) => (a[1].liittyi || 0) - (b[1].liittyi || 0));
     if (jaljella[0] && jaljella[0][0] === MP.id) fbPatch('', {isanta: MP.id}).catch(() => {});
@@ -296,17 +304,25 @@ async function liityHuoneeseen(koodi) {
     if (!data || !data.pelaajat) { $('liityvirhe').textContent = 'Huonetta ei löytynyt. Tarkista koodi.'; return; }
     if (!tuore(data.syke, 180000) && !tuore(data.luotu, 180000)) { $('liityvirhe').textContent = 'Huone on vanhentunut. Pyydä uusi koodi.'; return; }
     if (data.tila !== 'aula') { $('liityvirhe').textContent = 'Peli on jo alkanut. Odota uutta huonetta.'; return; }
-    if (Object.keys(data.pelaajat).length >= 4) { $('liityvirhe').textContent = 'Huone on täynnä. Siihen mahtuu neljä pelaajaa.'; return; }
+    const taynna = () => { $('liityvirhe').textContent = 'Huone on täynnä. Siihen mahtuu neljä pelaajaa.'; };
+    if (pelaajaMaara(data.pelaajat) >= PELAAJIA_MAX) return taynna();
     MP.id = satunnainen(12); MP.avain = satunnainen(16); MP.liittyi = nyt(); MP.host = false; MP.valmis = false; MP.on = true; MP.data = data;
+    const ennen = await fbHaeEtag('/pelaajat');
+    if (pelaajaMaara(ennen.data) >= PELAAJIA_MAX) { MP.on = false; return taynna(); }
     await fbPut('/pelaajat/' + MP.id, {avain: MP.avain, nimi: P.nimi, koira: G.dog, liittyi: MP.liittyi, syke: nyt()});
+    const jalkeen = await fbHae('/pelaajat') || {};
+    const jarjestys = Object.entries(jalkeen).filter(([, p]) => p && p.nimi).sort((a, b) => (a[1].liittyi || 0) - (b[1].liittyi || 0) || a[0].localeCompare(b[0]));
+    if (jarjestys.length > PELAAJIA_MAX && !jarjestys.slice(0, PELAAJIA_MAX).some(([id]) => id === MP.id)) {
+      await fbPoista('/pelaajat/' + MP.id); MP.on = false; MP.id = ''; return taynna();
+    }
     kuunteleHuone(); naytaAula();
   } catch (e) { MP.on = false; mpVirhe(e); }
 }
 async function aloitaHuone() {
   if (!MP.host) return;
-  const paikat = Object.values(LEVEL.spots).flatMap(pickTwo);
+  const paikat = Object.values(LEVEL.spots).flatMap(pickTwo).slice(0, PAIKKOJA_MAX);
   try {
-    await fbPatch('', {tila: 'peli', syke: nyt(), paikat, siemen: Math.random() * 1e9 | 0, otto: {}});
+    await fbPatch('', {tila: 'peli', syke: nyt(), paikat, siemen: Math.random() * 1e9 | 0});
     MP.valmis = false; kaynnistaYhteispeli();
   } catch (e) { mpVirhe(e); }
 }
@@ -315,7 +331,7 @@ function kaynnistaYhteispeli() {
   MP.valmis = true; piilotaAula();
   const ids = Object.keys(MP.data.pelaajat || {}).sort();
   const oma = Math.max(0, ids.indexOf(MP.id));
-  start(G.dog, {paikat: listaksi(MP.data.paikat).map(pari), x: (oma - (ids.length - 1) / 2) * 1.3, z: -17});
+  start(G.dog, {paikat: listaksi(MP.data.paikat).map(pari).slice(0, PAIKKOJA_MAX), x: (oma - (ids.length - 1) / 2) * 1.3, z: -17});
   $('dogs').hidden = true; $('poistu').hidden = false;
   say('Yhteispeli alkoi! Auttakaa toisianne.', 4);
 }
