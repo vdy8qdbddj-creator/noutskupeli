@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Noutskupeli</title>
+<meta name="description" content="Selaimessa pelattava 3D-seikkailupeli, jossa kolme labradorinnoutajaa etsii kuusi eksynyttä sinisorsaa kylästä, puistosta ja kaupungista ja kantaa ne takaisin Puistolammelle. Kylän vieressä on hevostalli, jonka maneesissa kerätään hevosenkakkoja tallinomistajaa pakoillen. Jokaisella koiralla on oma erikoistaito. Pelialueella seikkailee värikäs taikakissa, jonka voi napata vain Islen hepulilla. Kirkas sarjakuvamainen tyyli tummilla ääriviivoilla. Toimii puhelimella, tabletilla ja näppäimistöllä.">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800&display=swap" rel="stylesheet">
+<link href="css/tyyli.css" rel="stylesheet">
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="load">Herätellään koiria…</div>
+
+<div id="menu" hidden>
+  <header><h1>Noutsku&shy;peli</h1><p>Etsi eksyneet sorsat ja auta kylän väkeä!</p></header>
+  <footer><p>Valitse koira ja aloita</p><div id="pick"></div></footer>
+</div>
+
+<div id="hud" hidden>
+  <div id="top"><div id="score" aria-live="polite">Sorsat 0 / 6</div><div id="dogs"></div></div>
+  <div id="toast" role="status"></div>
+  <div id="bubbles"></div>
+  <div id="talk" hidden></div>
+  <div id="joy"><div id="knob"></div></div>
+  <button id="skill" class="act"></button>
+  <button id="gadget" class="act" hidden><svg viewBox="0 0 54 42" fill="none" stroke="#a8391d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M26 17h16v16H26zM26 25h16M42 22l5-7M28 17c1-4-1-5-2-6 1-4-4-6-6-4-3-3-6 0-6 3M26 29c1 5-3 10-6 8-4-2 1-7-3-8l-4 1"/><circle cx="12" cy="17" r="7" fill="#fff"/><path d="M12 17c1-2 3 0 2 2-2 2-5 0-4-3 1-3 5-3 6-1"/><path d="M13 30l-4-5-2 2-3-1-1 9 5-1 4-1z" fill="#fff"/><path d="M45 10l6 4-4 6-6-4z" fill="#a8391d"/><path d="M32 25h4v3h-4z" fill="#a8391d"/></svg>Vekotin</button>
+  <span id="meow" class="quack" hidden>Miau!</span>
+  <button id="jump" class="act">Hyppy</button>
+  <div id="keys">Nuolet tai WASD liikkuu · Shift juoksee · Väli hyppää · E taito · Q vekotin · 1–3 vaihtaa koiraa</div>
+</div>
+<div id="win" hidden><div><h2>Kaikki sorsat turvassa!</h2><p id="wintext"></p><button id="more">Jatka seikkailua</button><br><button id="again">Aloita alusta</button></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/babylonjs@7.30.0/babylon.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/babylonjs-materials@7.30.0/babylonjs.materials.min.js"></script>
+<script>
+if (!window.BABYLON || !BABYLON.CellMaterial) document.getElementById('load').textContent = 'Pelimoottorin lataus ei onnistunut. Tarkista verkkoyhteys ja avaa sivu uudelleen.';
+</script>
+<!-- Järjestyksellä on väliä: tiedostot käyttävät edellisissä määriteltyjä asioita. -->
+<script src="js/01-asetukset.js"></script>
+<script src="js/02-nayttamo.js"></script>
+<script src="js/alueet/pohja.js"></script>
+<script src="js/alueet/kyla.js"></script>
+<script src="js/alueet/kaupunki.js"></script>
+<script src="js/alueet/puisto.js"></script>
+<script src="js/alueet/talli.js"></script>
+<script src="js/alueet/kasvit.js"></script>
+<script src="js/03-reitit.js"></script>
+<script src="js/04-hahmot.js"></script>
+<script src="js/05-kayttoliittyma.js"></script>
+<script src="js/06-ihmiset.js"></script>
+<script src="js/tehtavat/kakkajahti.js"></script>
+<script src="js/tehtavat/taikakissa.js"></script>
+<script src="js/tehtavat/sorsat.js"></script>
+<script src="js/07-pelisilmukka.js"></script>
+</body>
+</html>
