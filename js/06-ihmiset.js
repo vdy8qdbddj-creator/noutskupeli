@@ -16,9 +16,9 @@ function floorAt(x, z, y) { // korkein alusta koiran alla
   let f = {h: 0}; for (const o of obstacles) if (!o.thin && o.h < 2.2 && o.h > f.h && y >= o.h - 0.3 && inside(o, x, z, 0.12)) f = o; return f;
 }
 function taskDone(t, p) {
-  t.st = 'valmis'; G.item = null; t.root.parent = null; t.root.setEnabled(false); score(); talk(p, t.thanks); play('win');
+  const tulos = t.lista ? tehtavaValmis(t.lista) : ''; t.st = 'valmis'; t.tehty = true; G.item = null; t.root.parent = null; t.root.setEnabled(false); score(); talk(p, t.thanks); play('win');
   for (let k = 0; k < 10; k++) puff(p.x, p.z, 1 + Math.random(), 3);
-  say(`Tehtävä valmis: ${t.name}!`, 4);
+  say(`Tehtävä valmis: ${t.name}! ${tulos}`, 6);
 }
 function stepPeople(dt) {
   for (const p of people) {
@@ -26,7 +26,7 @@ function stepPeople(dt) {
     if (sees && !(p.busy > 0)) {
       const t = TASKS.find(q => q.giver === c.id && q.st !== 'valmis');
       if (t && G.item === t) { taskDone(t, p); p.rest = 9; }
-      else if (t && t.st === 'uusi') { t.st = 'kesken'; [t.x, t.z, t.y] = t.spots[Math.random() * t.spots.length | 0]; t.root.position.set(t.x, t.y, t.z); t.root.rotation.set(0, 0, 0); t.root.scaling.setAll(1); t.root.setEnabled(true); score(); talk(p, t.ask); p.rest = 9; }
+      else if (t && t.st === 'uusi') { t.st = 'kesken'; [t.x, t.z, t.y] = t.spots[Math.random() * t.spots.length | 0]; t.root.position.set(t.x, t.y, t.z); t.root.rotation.set(0, 0, 0); t.root.scaling.setAll(1); t.root.setEnabled(true); if (t.lista) aloitaAika(t.lista); score(); talk(p, t.ask); p.rest = 9; }
       else if (p.rest <= 0) { talk(p, t ? t.hint : c.lines[p.line++ % c.lines.length]); p.rest = 9; }
     }
     let go = 0;
@@ -51,7 +51,8 @@ function stepPeople(dt) {
     const m = 0.62; if (H.st !== 'kick' && far < m && far > 1e-3 && G.y < 1.4 * p.size) { G.x = p.x + (G.x - p.x) / far * m; G.z = p.z + (G.z - p.z) / far * m; push(G, 0.42, G.y); }
   }
   for (const t of TASKS) if (t.item) {
-    const p = people.find(q => q.c.id === t.giver), on = G.mode !== 'menu' && (t.st === 'uusi' || G.item === t); t.mark.setEnabled(on);
+    const p = people.find(q => q.c.id === t.giver); if (t.st === 'valmis' && V(p) > 14) t.st = 'uusi'; // tehtävän voi tehdä uudelleen
+    const on = G.mode !== 'menu' && (t.st === 'uusi' || G.item === t); t.mark.setEnabled(on);
     if (on) { t.mark.position.set(p.x, 2.45 * p.size + 0.25 + Math.sin(G.t * 4) * 0.08, p.z); t.mark.rotation.y = G.t * 2; }
     if (t.st !== 'kesken' || G.item === t) continue;
     t.root.position.y = t.y + 0.12 + Math.sin(G.t * 3) * 0.07; t.root.rotation.y = G.t * 1.5;

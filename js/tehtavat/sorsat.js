@@ -25,7 +25,7 @@ function stepDucks(dt) {
       const far = Math.hypot(d.x - G.x, d.z - G.z); bubble = far < 24 && d.t % 3 < 1.5;
       if (bubble && !d.said) play('quack'); d.said = bubble;
       if (!G.carry && !G.item && far < 1.35 && G.y < 1 && G.mode === 'play') {
-        G.carry = d; dist = pondField; d.state = 'carry'; r.parent = dogs[G.dog].mouth; r.position.set(0, -0.12, 0.06); r.rotation.set(0, Math.PI / 2, 0); r.scaling.setAll(1.15); play('pickup'); say('Sorsa hellästi suussa. Seuraa valoja Puistolammelle!', 4); bubble = false;
+        aloitaAika('aika_sorsat'); G.carry = d; dist = pondField; d.state = 'carry'; r.parent = dogs[G.dog].mouth; r.position.set(0, -0.12, 0.06); r.rotation.set(0, Math.PI / 2, 0); r.scaling.setAll(1.15); play('pickup'); say('Sorsa hellästi suussa. Seuraa valoja Puistolammelle!', 4); bubble = false;
       }
     } else if (d.state === 'fly') flyDuck(d, r);
     else if (d.state === 'drop') {
@@ -44,8 +44,8 @@ function stepDucks(dt) {
   });
 }
 function finish() {
-  G.mode = 'win'; const s = Math.round(G.time); play('win');
-  $('wintext').textContent = `Koirat noutivat kaikki kuusi sinisorsaa kotiin ajassa ${Math.floor(s / 60)} min ${s % 60} s. Seikkailu jatkuu, jos haluatte!`;
+  G.mode = 'win'; const tulos = tehtavaValmis('aika_sorsat'); score(); play('win');
+  $('wintext').textContent = `Koirat noutivat kaikki kuusi sinisorsaa kotiin. Aika ${tulos} Seikkailu jatkuu, jos haluatte!`;
   document.querySelectorAll('#win i').forEach(i => i.remove());
   $('win').insertAdjacentHTML('afterbegin', Array.from({length: 36}, (_, i) => `<i style="left:${i * 2.8}%;background:${PET[i % 5]};animation-delay:-${(i * 1.7) % 4}s"></i>`).join(''));
   setTimeout(() => { if (G.mode === 'win') $('win').hidden = false; }, 1200);

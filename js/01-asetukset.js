@@ -40,6 +40,22 @@ const TASKS = [
   {id: 'tohveli', name: 'Mummon tohveli', giver: 'mummo', item: 'tohveli', spots: [[-45.5, 22.6, 0.62]],
    ask: 'Tohvelini jäi sisälle sängyn päälle. Hyppäätkö hakemaan sen?', hint: 'Tohveli on talossa sängyn päällä. Ovi on auki!', thanks: 'Kiitos, kultainen koira! Nyt varpaat pysyvät lämpiminä.'},
 ];
+// Tuloslistat: aika_ = nopein voittaa, kpl_ = suurin määrä voittaa. Noutotehtävät saavat listan automaattisesti.
+const LISTAT = [
+  {id: 'aika_sorsat', nimi: 'Sorsat', ohje: 'Aika alkaa ensimmäisestä sorsasta ja päättyy, kun kaikki kuusi ovat lammella.'},
+  {id: 'kpl_kakkajahti', nimi: 'Kakkajahti', ohje: 'Montako hevosenkakkaa ehdit kerätä maneesista?'},
+  {id: 'aika_taikakissa', nimi: 'Taikakissa', ohje: 'Aika alkaa, kun näet kissan, ja päättyy kolmanteen kiinniottoon.'},
+  {id: 'aika_tohveli', nimi: 'Tohveli', ohje: 'Aika alkaa Mummon pyynnöstä ja päättyy, kun tohveli on perillä.'},
+];
+// Sääntö: jokaisella tehtävällä on aika tai kappalemäärä ja oma tuloslista. Tehtävän id: vain pieniä kirjaimia a-z.
+for (const t of TASKS) if (t.item) { t.lista = 'aika_' + t.id; if (!LISTAT.some(l => l.id === t.lista)) LISTAT.push({id: t.lista, nimi: t.name, ohje: 'Aika alkaa pyynnöstä ja päättyy, kun esine on perillä.'}); }
+// Nimimerkin osat. Lisää uudet aina listan loppuun: järjestyksen muuttaminen vaihtaisi vanhojen tulosten nimet.
+const NIMET = {
+  alku: ['Vikkelä', 'Iloinen', 'Reipas', 'Hurja', 'Uninen', 'Ovela', 'Pörröinen', 'Rohkea', 'Villi', 'Kiltti', 'Hassu', 'Nopea', 'Utelias', 'Nälkäinen', 'Mutainen', 'Loistava'],
+  loppu: ['Tassu', 'Kuono', 'Häntä', 'Noutaja', 'Noutsku', 'Sorsa', 'Pentu', 'Karvakorva', 'Luu', 'Vekotin', 'Hepuli', 'Nenä', 'Kissa', 'Heppa', 'Haukku', 'Keksi'],
+};
+// Yhteinen tuloslista: Firebase Realtime Databasen osoite. Tyhjä = tulokset vain omalla laitteella.
+const TULOSPALVELU = '';
 // Äänet: lisää tiedoston nimi, esim. quack: 'kvaak.mp3'. Tyhjä = ei ääntä.
 const SOUNDS = {quack: '', pickup: '', splash: '', skill: '', jump: '', win: '', miau: '', vekotin: ''};
 // Kenttä: joka alueelta arvotaan kaksi piilopaikkaa [x, z]. Lampi on kohdassa 0, 0.

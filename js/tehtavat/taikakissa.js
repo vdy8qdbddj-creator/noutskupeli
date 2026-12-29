@@ -15,10 +15,11 @@ function catPoof() { for (let k = 0; k < 24; k++) spark(cat.x, 0.4 + Math.random
 function catCaught() {
   catPoof(); play('miau');
   const lost = ducks.some(d => d.state === 'lost');
-  if (gadget.on || !lost) return say(lost ? 'Kissa napattu! Käytä ensin vekotin, niin voit ansaita uuden.' : 'Kissa napattu! Kaikki sorsat on jo löydetty, mutta kissa tykkää leikkiä.', 4);
-  cat.n++;
+  aloitaAika('aika_taikakissa'); cat.n++;
   if (cat.n < CAT.need) { say(`Nappasit taikakissan! ${cat.n} / ${CAT.need}. Puff, se taikoi itsensä muualle!`, 4.5); score(); return; }
-  cat.n = 0; setGadget(true); gadget.t = 0; score(); play('win'); say(`Kolmas kerta! Sait taikakissalta vekottimen. Paina ${touch ? 'Vekotin-nappia' : 'Q'}, niin sorsa lentää luoksesi!`, 7);
+  cat.n = 0; const tulos = tehtavaValmis('aika_taikakissa'); play('win');
+  if (gadget.on || !lost) { score(); return say(`Kolmas kerta! ${tulos}`, 6); }
+  setGadget(true); gadget.t = 0; score(); say(`Kolmas kerta! ${tulos} Sait taikakissalta vekottimen. Paina ${touch ? 'Vekotin-nappia' : 'Q'}, niin sorsa lentää luoksesi!`, 7);
 }
 function useGadget() {
   if (G.mode !== 'play' || !gadget.on || gadget.t > 0) return;
@@ -45,7 +46,7 @@ function stepCat(dt) {
     const w = gadget.t > 0; gadget.disc.rotation.z -= dt * (w ? 16 : 1.6); const up = w ? 1.7 + Math.sin(G.t * 8) * 0.25 : 1; gadget.arm.scaling.y = up; gadget.hand.position.y = 0.48 + 0.72 * up; gadget.hand.rotation.z = Math.sin(G.t * (w ? 13 : 3)) * (w ? 0.5 : 0.15); gadget.lever.rotation.z = w ? 0.5 * Math.sin(G.t * 18) : -0.7;
     if (w && (gadget.t -= dt) <= 0) { setGadget(false); for (let k = 0; k < 12; k++) puff(G.x, G.z, 1.2 + G.y, 2); score(); }
   }
-  const c = cat, el = $('meow'), on = G.mode === 'play' || G.mode === 'win'; let bub = false;
+  const c = cat, el = $('meow'), on = G.mode === 'play' || G.mode === 'win' || G.mode === 'tauko'; let bub = false;
   cat.zoomT = G.zoom > 0 && DOGS[G.dog].id === 'isle' ? 0 : cat.zoomT + dt;
   if (on && c.gone > 0 && (c.gone -= dt) <= 0) { placeCat(32); if (G.mode === 'play' && c.seen && !gadget.on && toastT < 1.5) say(`Miau! Taikakissa naukuu nyt ${catArea()}.`, 3.5); }
   const far = V(c), vis = on && c.gone <= 0 && far < 90; c.root.setEnabled(vis);
@@ -53,6 +54,7 @@ function stepCat(dt) {
     const zoom = c.zoomT < 0.4; c.pop = Math.min(1, c.pop + dt * 3); let go = 0, goal = c.ang;
     if (G.mode === 'play') {
       if (far < 20 && !c.seen) { c.seen = true; score(); say('Taikakissa! Ota se kiinni kolme kertaa, niin saat vekottimen. Vain Islen hepuli on tarpeeksi nopea!', 7); }
+      if (far < 20) aloitaAika('aika_taikakissa'); else if (far > 40 && !c.n && ajot.delete('aika_taikakissa')) score(); // kissa jäi rauhaan ennen ensimmäistä kiinniottoa
       if (!c.run && far < CAT.notice) { c.run = true; c.think = 0; play('miau'); if (DOGS[G.dog].id !== 'isle' && c.told < 3 && toastT <= 0) { c.told++; say('Kissa on liian nopea! Vaihda Isleen ja paina Hepuli.', 3); } }
       if (c.run && far > CAT.calm) { c.run = false; c.tx = c.x; c.tz = c.z; c.wait = 1.2; }
       if (zoom && c.run && far > 0.5) { // hepulissa ohjaus auttaa hieman kissan perään

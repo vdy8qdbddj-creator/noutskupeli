@@ -6,7 +6,7 @@ function step(dt) {
     dogs.forEach((d, i) => { d.tail.rotation.y = Math.sin(G.t * 11 + i) * 0.6; d.head.rotation.set(0, Math.sin(G.t * 0.8 + i * 2) * 0.2, Math.sin(G.t * 1.3 + i) * 0.1); d.legs.forEach(l => l.rotation.x = 0); });
     const far = Math.max(4.2, 1.8 / (0.514 * innerWidth / innerHeight)); cam.position.set(Math.sin(G.t * 0.25) * 0.4, 1.55, -17 - far); look.set(0, innerWidth < innerHeight ? 0.9 : 0.8, -17); cam.setTarget(look);
   } else {
-    if (play_) G.time += dt;
+    if (play_) G.time += dt; stepAjat(dt);
     let ix = (keys.ArrowRight || keys.KeyD ? 1 : 0) - (keys.ArrowLeft || keys.KeyA ? 1 : 0) + joyIn.x, iy = (keys.ArrowUp || keys.KeyW ? 1 : 0) - (keys.ArrowDown || keys.KeyS ? 1 : 0) + joyIn.y;
     const busy = G.squat > 0 || G.sniff > 0 || !play_ || H.st === 'kick'; if (busy) ix = iy = 0;
     const run = keys.ShiftLeft || keys.ShiftRight || Math.hypot(joyIn.x, joyIn.y) > 0.92, boost = G.zoom > 0 ? 2 : 1;
@@ -75,6 +75,6 @@ function step(dt) {
   sun.position.set(G.x - sunDir.x * 60 + Math.sin(G.h) * 12, -sunDir.y * 60, G.z - sunDir.z * 60 + Math.cos(G.h) * 12);
 }
 menu(); $('load').remove();
-addEventListener('resize', () => engine.resize());
-window.sorsapeli = {cat, gadget, useGadget, setGadget, cam, dogs, G, H, HUNT, ARENA, owner, cakes, horses, joyIn, ducks, people, TASKS, obstacles, inside, floorAt, press: () => { wantJump = true; }, step, scene, engine, start, skill, swapDog, pondField, wall, route, LEVEL, keys};
+addEventListener('resize', () => { engine.resize(); if (G.mode !== 'menu') score(); });
+window.sorsapeli = {P, tulokset, ajot, LISTAT, avaaTaulu, suljeTaulu, piirra, cat, gadget, useGadget, setGadget, cam, dogs, G, H, HUNT, ARENA, owner, cakes, horses, joyIn, ducks, people, TASKS, obstacles, inside, floorAt, press: () => { wantJump = true; }, step, scene, engine, start, skill, swapDog, pondField, wall, route, LEVEL, keys};
 engine.runRenderLoop(() => { step(Math.min(engine.getDeltaTime() / 1000, 0.05)); scene.render(); });

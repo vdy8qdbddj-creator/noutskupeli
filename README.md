@@ -12,6 +12,8 @@ Pelin voi avata tietokoneella kaksoisnapsauttamalla `index.html`-tiedostoa. Verk
 | Kylää, kaupunkia, puistoa tai tallia | `js/alueet/` |
 | Kakkajahtia, taikakissaa tai sorsia | `js/tehtavat/` |
 | Koirien ja muiden hahmojen ulkonäköä | `js/04-hahmot.js` |
+| Tuloslistoja ja nimimerkkejä | `LISTAT` ja `NIMET` tiedostossa `js/01-asetukset.js` |
+| Tulostaulun toimintaa | `js/tulostaulu.js` |
 | Nappeja, tekstejä ja ohjausta | `js/05-kayttoliittyma.js` |
 | Värejä ja asettelua ruudulla | `css/tyyli.css` |
 
@@ -22,6 +24,19 @@ Pelin voi avata tietokoneella kaksoisnapsauttamalla `index.html`-tiedostoa. Verk
 - **Muu tehtävä:** tee uusi tiedosto kansioon `js/tehtavat/`, lisää se `index.html`-tiedostoon ennen riviä `07-pelisilmukka.js` ja kutsu sitä funktiossa `step`.
 
 Tiedostojen järjestys `index.html`:ssä on tärkeä.
+
+## Tulostaulu
+
+- Listan tunnus alkaa `aika_` (nopein voittaa) tai `kpl_` (suurin määrä voittaa). Jokaisesta nimimerkistä jää vain paras tulos.
+- **Sääntö: jokainen tehtävä näyttää pelin aikana ajan tai kappalemäärän, ja nimimerkin paras tulos jää tehtävän omalle listalle.**
+- Noutotehtävä saa ajanoton ja listan automaattisesti. Tehtävän `id` kirjoitetaan pienillä kirjaimilla a–z.
+- Muu tehtävä: lisää lista kohtaan `LISTAT`. Aikatehtävä kutsuu alussa `aloitaAika(id)` ja lopussa `tehtavaValmis(id)`. Kappaletehtävä kutsuu lopussa `tehtavaValmis(id, määrä)` ja näyttää määrän funktiossa `piirraTilanne`.
+- Yhteinen lista tarvitsee Firebase Realtime Databasen: osoite kohtaan `TULOSPALVELU` ja säännöt tiedostosta `firebase-saannot.json`.
+- Huonekoodia ei kirjoiteta koodiin. Kutsulinkki on muotoa `…/noutskupeli/?huone=koodi`.
+
+## Kun julkaiset muutoksen
+
+Kasvata `index.html`:ssä jokaisen tiedoston `?v=`-numeroa, jotta selaimet hakevat uuden version.
 
 ## Muista
 

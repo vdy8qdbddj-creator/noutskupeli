@@ -9,11 +9,17 @@ let toastT = 0;
 function say(text, s = 3.2) { $('toast').textContent = text; $('toast').style.opacity = 1; toastT = s; }
 // Kakkajahdin tila: idle = ei lähellä, offer = tehtävä annettu, on = käynnissä, kick = koira hätistetään ulos
 const H = {st: 'idle', n: 0, t: 0, best: 0, mag: 0, wait: 0, told: false, seen: false, sweep: 0, kt: 0};
-try { H.best = +localStorage.getItem('sorsapelastus-kakat') || 0; } catch (e) {}
 const audio = {};
 function play(name) { if (!SOUNDS[name]) return; const a = audio[name] ??= new Audio(SOUNDS[name]); a.currentTime = 0; a.play().catch(() => {}); }
-function score() { if (H.st === 'on') { $('score').innerHTML = `Kakat ${H.n}<small>Ennätys ${H.best}</small>`; return; }
-  $('score').innerHTML = `Sorsat ${G.saved} / 6` + TASKS.filter(t => t.item && t.st !== 'uusi').map(t => `<small>${t.st === 'valmis' ? '✓' : '○'} ${t.name}</small>`).join('') + (H.best ? `<small>✓ Kakkajahti ${H.best}</small>` : '') + (cat.seen ? `<small>${gadget.on ? '✓ Vekotin valmis!' : `○ Taikakissa ${cat.n} / ${CAT.need}`}</small>` : ''); }
+function score() { piirraTilanne(); if (innerHeight >= 480) $('toast').style.top = Math.max(104, $('score').getBoundingClientRect().bottom + 10) + 'px'; else $('toast').style.top = ''; }
+function piirraTilanne() { // painike: avaa tulostaulun
+  const loppu = '<small class="avaa">Tulokset ›</small>'; H.best = paras('kpl_kakkajahti') || 0;
+  if (H.st === 'on') { $('score').innerHTML = `Kakat <b class="kello">${H.n} kpl</b><small>Oma ennätys ${H.best}</small>${loppu}`; return; }
+  $('score').innerHTML = `Sorsat ${G.saved} / 6${kello('aika_sorsat')}`
+    + TASKS.filter(t => t.item && (t.tehty || t.st === 'kesken')).map(t => `<small>${t.st === 'kesken' ? '○' : '✓'} ${t.name}${kello(t.lista)}</small>`).join('')
+    + (H.best ? `<small>✓ Kakkajahti ${H.best}</small>` : '')
+    + (cat.seen ? `<small>${gadget.on && !cat.n ? '✓ Vekotin valmis!' : `○ Taikakissa ${cat.n} / ${CAT.need}`}${kello('aika_taikakissa')}</small>` : '') + loppu;
+}
 const V = p => p.x === undefined ? 0 : Math.hypot(p.x - G.x, p.z - G.z);
 function talk(p, text) { G.talk = {p, t: Math.max(3.2, text.length * 0.075)}; p.talk = G.talk.t; $('talk').innerHTML = `<b>${p.c.name}</b>${text}`; }
 function choose(i) {
@@ -29,7 +35,8 @@ function swapDog(i) { if (G.mode !== 'play' || i === G.dog) return; for (let k =
 const pickTwo = a => [...a].sort(() => Math.random() - 0.5).slice(0, 2);
 function start(i) {
   Object.assign(G, {mode: 'play', x: 0, z: -17, y: 0, vy: 0, v: 0, time: 0, saved: 0, carry: null, cd: [0, 0, 0], arrowT: 0, bait: null, item: null, talk: null, air: false, hinted: false});
-  for (const t of TASKS) if (t.item) { t.st = 'uusi'; t.root.parent = null; t.root.setEnabled(false); }
+  for (const t of TASKS) if (t.item) { t.st = 'uusi'; t.tehty = false; t.root.parent = null; t.root.setEnabled(false); }
+  ajot.clear();
   Object.assign(H, {st: 'idle', n: 0, t: 0, mag: 0, wait: 0, told: false, sweep: 0}); clearCakes(); Object.assign(owner, {x: owner.c.path[0][0], z: owner.c.path[0][1], to: null, busy: 0});
   Object.assign(cat, {n: 0, seen: false, gone: 0, run: false, told: 0}); placeCat(20, 34); setGadget(false); wings.forEach(w => w.setEnabled(false));
   G.h = 0; poop.setEnabled(false); score();
@@ -65,9 +72,9 @@ function dropPoop() {
   const c = ducks.filter(d => d.state === 'lost' && Math.hypot(d.x - x, d.z - z) < 32).length;
   say(c ? 'Sorsa haistoi houkutuskakan ja on tulossa!' : 'Tässä ei ole sorsia lähellä. Kokeile muualla!');
 }
-$('pick').onclick = e => { const b = e.target.closest('button'); if (b) { b.blur(); start(+b.dataset.i); } };
+$('pick').onclick = e => { const b = e.target.closest('button'); if (!b) return; b.blur(); const i = +b.dataset.i; if (P.valittu) start(i); else { P.jatko = () => start(i); avaaTaulu(); } };
 $('dogs').onclick = e => { const b = e.target.closest('button'); if (b) { b.blur(); swapDog(+b.dataset.i); } };
-$('more').onclick = () => { $('win').hidden = true; G.mode = 'play'; say(TASKS.some(t => t.item && t.st !== 'valmis') ? 'Sorsat ovat kotona. Kylällä on vielä tehtäviä!' : 'Kaikki tehtävät on tehty. Leikitään lisää!', 4); };
+$('more').onclick = () => { $('win').hidden = true; G.mode = 'play'; say(TASKS.some(t => t.item && !t.tehty) ? 'Sorsat ovat kotona. Kylällä on vielä tehtäviä!' : 'Kaikki tehtävät on tehty. Leikitään lisää!', 4); };
 $('again').onclick = () => { $('win').hidden = true; menu(); };
 
 // Ohjaus

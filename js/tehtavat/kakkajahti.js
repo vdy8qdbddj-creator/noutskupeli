@@ -16,10 +16,10 @@ function ownerGo(x, z, spd) { // kulkee aina ovesta
   p.to = a === b ? [x, z] : Math.abs(p.x - HA) > 1.6 ? [HA, DOORZ + (a ? -1.6 : 1.6)] : [HA + (p.x - HA) * 0.5, DOORZ + (a ? 2 : -2)];
 }
 function endHunt(caught) {
-  const rec = H.n > H.best; if (rec) { H.best = H.n; try { localStorage.setItem('sorsapelastus-kakat', H.best); } catch (e) {} }
+  const tulos = tehtavaValmis('kpl_kakkajahti', H.n);
   H.st = caught ? 'kick' : 'rest'; H.kt = 0; H.wait = 4; H.mag = 0; G.zoom = G.squat = G.sniff = 0; owner.sweeping = false; score();
   const got = H.n === 1 ? 'yhden hevosenkakan' : `${H.n} hevosenkakkaa`;
-  H.msg = !H.n ? 'Yhtään kakkaa ei ehtinyt mukaan. Kokeile uudestaan!' : rec ? `Uusi ennätys! Keräsit ${got}.` : `Keräsit ${got}. Ennätys on ${H.best}.`;
+  H.msg = !H.n ? 'Yhtään kakkaa ei ehtinyt mukaan. Kokeile uudestaan!' : `Keräsit ${got}! ${tulos.slice(tulos.indexOf('. ') + 2)}`;
   if (caught) { play('win'); talk(owner, ['Hus, hus! Ulos maneesista!', 'Hopi hopi, koira! Nyt ulos!', 'Sinä senkin kakkavaras!'][Math.random() * 3 | 0]); for (let k = 0; k < 10; k++) puff(G.x, G.z, 0.6, 3); }
   else say(H.msg, 5);
 }
