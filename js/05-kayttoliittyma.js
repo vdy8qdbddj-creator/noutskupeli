@@ -31,23 +31,25 @@ function choose(i) {
   if (G.item) G.item.root.parent = dogs[i].mouth;
   gadget.root.parent = dogs[i].rig; gadget.root.position.set(0, 1.42, -0.12);
 }
-function swapDog(i) { if (G.mode !== 'play' || i === G.dog) return; for (let k = 0; k < 8; k++) puff(G.x, G.z, 1, 3); choose(i); say(`${DOGS[i].name}: ${DOGS[i].info.split('. ')[1].toLowerCase()}`); }
+function swapDog(i) { if (G.mode !== 'play' || i === G.dog || (typeof MP !== 'undefined' && MP.on)) return; for (let k = 0; k < 8; k++) puff(G.x, G.z, 1, 3); choose(i); say(`${DOGS[i].name}: ${DOGS[i].info.split('. ')[1].toLowerCase()}`); }
 const pickTwo = a => [...a].sort(() => Math.random() - 0.5).slice(0, 2);
-function start(i) {
-  Object.assign(G, {mode: 'play', x: 0, z: -17, y: 0, vy: 0, v: 0, time: 0, saved: 0, carry: null, cd: [0, 0, 0], arrowT: 0, bait: null, item: null, talk: null, air: false, hinted: false});
+function start(i, mp) {
+  Object.assign(G, {mode: 'play', x: mp && mp.x !== undefined ? mp.x : 0, z: mp && mp.z !== undefined ? mp.z : -17, y: 0, vy: 0, v: 0, time: 0, saved: 0, carry: null, cd: [0, 0, 0], arrowT: 0, bait: null, item: null, talk: null, air: false, hinted: false});
   for (const t of TASKS) if (t.item) { t.st = 'uusi'; t.tehty = false; t.root.parent = null; t.root.setEnabled(false); }
   ajot.clear();
   Object.assign(H, {st: 'idle', n: 0, t: 0, mag: 0, wait: 0, told: false, sweep: 0}); clearCakes(); Object.assign(owner, {x: owner.c.path[0][0], z: owner.c.path[0][1], to: null, busy: 0});
   Object.assign(cat, {n: 0, seen: false, gone: 0, run: false, told: 0}); placeCat(20, 34); setGadget(false); wings.forEach(w => w.setEnabled(false));
   G.h = 0; poop.setEnabled(false); score();
-  Object.values(LEVEL.spots).flatMap(pickTwo).forEach(([x, z], k) => { const d = ducks[k]; d.root.parent = null; d.root.rotation.set(0, 0, 0); d.root.scaling.setAll(DUCK_SCALE); d.root.setEnabled(true); Object.assign(d, {state: 'lost', x, z, hx: x, hz: z, tx: x, tz: z, wait: Math.random() * 3}); });
-  $('menu').hidden = true; $('win').hidden = true; $('hud').hidden = false;
-  choose(i); say('Etsi sorsia, juttele ihmisille ja käy tallilla kylän vieressä!', 5);
+  const paikat = mp && mp.paikat ? mp.paikat : Object.values(LEVEL.spots).flatMap(pickTwo);
+  [...(Array.isArray(paikat) ? paikat : Object.values(paikat))].forEach((p, k) => { const x = Array.isArray(p) ? p[0] : (p[0] ?? p.x), z = Array.isArray(p) ? p[1] : (p[1] ?? p.z); const d = ducks[k]; if (!d) return; d.root.parent = null; d.root.rotation.set(0, 0, 0); d.root.scaling.setAll(DUCK_SCALE); d.root.setEnabled(true); Object.assign(d, {state: 'lost', x, z, hx: x, hz: z, tx: x, tz: z, wait: Math.random() * 3}); });
+  $('menu').hidden = true; $('win').hidden = true; $('hud').hidden = false; if ($('aula')) $('aula').hidden = true;
+  choose(i); say(mp ? 'Yhteispeli alkoi! Auttakaa toisianne.' : 'Etsi sorsia, juttele ihmisille ja käy tallilla kylän vieressä!', 5);
 }
 function menu() {
   G.mode = 'menu'; dogs.forEach((d, i) => { d.root.setEnabled(true); d.root.position.set((i - 1) * 1.02, 0, i === 1 ? -17.26 : -17); d.root.rotation.y = Math.PI + (i - 1) * 0.2; d.rig.position.y = 0; }); setGadget(false); wings.forEach(w => w.setEnabled(false));
   ducks.forEach((d, i) => { d.state = 'swim'; d.t = i * 1.05; });
-  $('menu').hidden = false; $('hud').hidden = true;
+  if (typeof MP !== 'undefined') for (const v of MP.vieraat || []) v.koira.root.setEnabled(false);
+  $('menu').hidden = false; $('hud').hidden = true; if ($('dogs')) $('dogs').hidden = false; if ($('poistu')) $('poistu').hidden = true;
 }
 function skill() {
   if (G.mode !== 'play' || G.cd[G.dog] > 0 || G.air) return;
@@ -75,7 +77,7 @@ function dropPoop() {
 $('pick').onclick = e => { const b = e.target.closest('button'); if (!b) return; b.blur(); const i = +b.dataset.i; kysyNimi(() => start(i)); };
 $('dogs').onclick = e => { const b = e.target.closest('button'); if (b) { b.blur(); swapDog(+b.dataset.i); } };
 $('more').onclick = () => { $('win').hidden = true; G.mode = 'play'; say(TASKS.some(t => t.item && !t.tehty) ? 'Sorsat ovat kotona. Kylällä on vielä tehtäviä!' : 'Kaikki tehtävät on tehty. Leikitään lisää!', 4); };
-$('again').onclick = () => { $('win').hidden = true; menu(); };
+$('again').onclick = () => { $('win').hidden = true; if (typeof MP !== 'undefined' && MP.on) poistuHuoneesta(); else menu(); };
 
 // Ohjaus
 const keys = {}, joyIn = {x: 0, y: 0}; let wantJump = false;

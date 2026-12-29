@@ -13,6 +13,12 @@ function stepDucks(dt) {
   ducks.forEach((d, i) => {
     d.t += dt; const r = d.root; let bubble = false;
     if (d.state === 'lost') {
+      if (typeof MP !== 'undefined' && MP.on && !MP.host) {
+        r.position.set(d.x, 0, d.z); r.rotation.set(0, d.ang, 0);
+        const farG = Math.hypot(d.x - G.x, d.z - G.z); bubble = farG < 24 && d.t % 3 < 1.5;
+        if (!G.carry && !G.item && farG < 1.35 && G.y < 1 && G.mode === 'play') mpNappaaSorsa(i);
+        const b0 = bubbles[i]; b0.hidden = true; return;
+      }
       const lure = G.bait && Math.hypot(G.bait.x - d.x, G.bait.z - d.z) < 32;
       if (lure) { d.tx = G.bait.x; d.tz = G.bait.z; d.hx = d.x; d.hz = d.z; d.wait = 0; }
       else if (Math.hypot(d.tx - d.x, d.tz - d.z) < 0.3 || d.wait > 0) { d.wait -= dt; if (d.wait <= 0) { const a = Math.random() * 6.28; d.tx = d.hx + Math.cos(a) * 1.8; d.tz = d.hz + Math.sin(a) * 1.8; d.wait = 0; d.give = 3; } else { d.tx = d.x; d.tz = d.z; } }
@@ -25,7 +31,8 @@ function stepDucks(dt) {
       const far = Math.hypot(d.x - G.x, d.z - G.z); bubble = far < 24 && d.t % 3 < 1.5;
       if (bubble && !d.said) play('quack'); d.said = bubble;
       if (!G.carry && !G.item && far < 1.35 && G.y < 1 && G.mode === 'play') {
-        aloitaAika('aika_sorsat'); G.carry = d; dist = pondField; d.state = 'carry'; r.parent = dogs[G.dog].mouth; r.position.set(0, -0.12, 0.06); r.rotation.set(0, Math.PI / 2, 0); r.scaling.setAll(1.15); play('pickup'); say('Sorsa hellästi suussa. Seuraa valoja Puistolammelle!', 4); bubble = false;
+        if (typeof MP !== 'undefined' && MP.on) mpNappaaSorsa(i);
+        else { aloitaAika('aika_sorsat'); G.carry = d; dist = pondField; d.state = 'carry'; r.parent = dogs[G.dog].mouth; r.position.set(0, -0.12, 0.06); r.rotation.set(0, Math.PI / 2, 0); r.scaling.setAll(1.15); play('pickup'); say('Sorsa hellästi suussa. Seuraa valoja Puistolammelle!', 4); bubble = false; }
       }
     } else if (d.state === 'fly') flyDuck(d, r);
     else if (d.state === 'drop') {
@@ -44,8 +51,12 @@ function stepDucks(dt) {
   });
 }
 function finish() {
-  G.mode = 'win'; const tulos = tehtavaValmis('aika_sorsat'); score(); play('win');
-  $('wintext').textContent = `Koirat noutivat kaikki kuusi sinisorsaa kotiin. Aika ${tulos} Seikkailu jatkuu, jos haluatte!`;
+  G.mode = 'win';
+  const yhteinen = typeof MP !== 'undefined' && MP.on;
+  if (yhteinen && P.nimi) { const vanha = P.nimi; P.nimi = mpJoukkue() || vanha; var tulos = MP.host ? tehtavaValmis('aika_sorsat') : (MP.tulos || ''); P.nimi = vanha; }
+  else var tulos = tehtavaValmis('aika_sorsat');
+  score(); play('win');
+  $('wintext').textContent = yhteinen ? `Joukkue nouti kaikki kuusi sinisorsaa kotiin. Aika ${tulos} Seikkailu jatkuu, jos haluatte!` : `Koirat noutivat kaikki kuusi sinisorsaa kotiin. Aika ${tulos} Seikkailu jatkuu, jos haluatte!`;
   document.querySelectorAll('#win i').forEach(i => i.remove());
   $('win').insertAdjacentHTML('afterbegin', Array.from({length: 36}, (_, i) => `<i style="left:${i * 2.8}%;background:${PET[i % 5]};animation-delay:-${(i * 1.7) % 4}s"></i>`).join(''));
   setTimeout(() => { if (G.mode === 'win') $('win').hidden = false; }, 1200);
