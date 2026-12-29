@@ -15,6 +15,7 @@ Pelin voi avata tietokoneella kaksoisnapsauttamalla `index.html`-tiedostoa. Verk
 | Tuloslistoja | `LISTAT` tiedostossa `js/01-asetukset.js` |
 | Tulostaulun toimintaa | `js/tulostaulu.js` |
 | Nappeja, tekstejä ja ohjausta | `js/05-kayttoliittyma.js` |
+| Yhteispeliä ja huonekoodeja | `js/moninpeli.js` |
 | Värejä ja asettelua ruudulla | `css/tyyli.css` |
 
 ## Uusi alue tai tehtävä
@@ -32,6 +33,7 @@ Tiedostojen järjestys `index.html`:ssä on tärkeä.
 - Noutotehtävä saa ajanoton ja listan automaattisesti. Tehtävän `id` kirjoitetaan pienillä kirjaimilla a–z.
 - Muu tehtävä: lisää lista kohtaan `LISTAT`. Aikatehtävä kutsuu alussa `aloitaAika(id)` ja lopussa `tehtavaValmis(id)`. Kappaletehtävä kutsuu lopussa `tehtavaValmis(id, määrä)` ja näyttää määrän funktiossa `piirraTilanne`.
 - Yhteinen lista tarvitsee Firebase Realtime Databasen: osoite kohtaan `TULOSPALVELU` ja säännöt tiedostosta `firebase-saannot.json`.
+- Yhteispeli käyttää samaa tietokantaa, polkua `pelit`. Luo huone tai liity neljän merkin koodilla. Säännöt ovat samassa tiedostossa. Yhteispeli toimii vasta, kun säännöt on päivitetty tietokantaan.
 - Pelaaja kirjoittaa nimimerkin ennen peliä. Salasana vie tulokset yhteiselle listalle, ilman sitä ne jäävät laitteelle.
 - Salasana on vain Firebasen säännöissä (4–24 merkkiä, a–z ja 0–9). Älä kirjoita sitä tähän repoon.
 - Väärän nimimerkin tai tuloksen voi poistaa Firebasen Data-välilehdellä.

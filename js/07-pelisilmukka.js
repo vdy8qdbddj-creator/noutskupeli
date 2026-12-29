@@ -47,9 +47,12 @@ function step(dt) {
     D.tail.rotation.y = Math.sin(G.t * (G.carry ? 16 : 10)) * 0.55;
     // lammelle palautus
     if (play_ && G.carry && Math.hypot(G.x, G.z) < PR + 2.6) {
-      const d = G.carry, p = D.mouth.getAbsolutePosition(); G.carry = null; G.saved++; d.root.parent = null; d.root.scaling.setAll(DUCK_SCALE);
-      const a = Math.atan2(G.z, G.x); Object.assign(d, {state: 'drop', t: 0, x: p.x, z: p.z, tx: Math.cos(a) * 6.2, tz: Math.sin(a) * 6.2, ang: Math.atan2(-G.x, -G.z)});
-      score(); if (G.saved < 6) say(`Sorsa on kotona! Vielä ${6 - G.saved} etsittävänä.`);
+      if (typeof MP !== 'undefined' && MP.on) mpTuoSorsa();
+      else {
+        const d = G.carry, p = D.mouth.getAbsolutePosition(); G.carry = null; G.saved++; d.root.parent = null; d.root.scaling.setAll(DUCK_SCALE);
+        const a = Math.atan2(G.z, G.x); Object.assign(d, {state: 'drop', t: 0, x: p.x, z: p.z, tx: Math.cos(a) * 6.2, tz: Math.sin(a) * 6.2, ang: Math.atan2(-G.x, -G.z)});
+        score(); if (G.saved < 6) say(`Sorsa on kotona! Vielä ${6 - G.saved} etsittävänä.`);
+      }
     }
     // kamera pehmeästi perässä, ei seinien läpi
     const CD = 6.2 - G.ins * 0.9; let want = CD; for (let d = 1.2; d <= CD + 0.6; d += 0.4) { const x = G.x - Math.sin(G.h) * d, z = G.z - Math.cos(G.h) * d; if (obstacles.some(o => o.w && o.h > 3 && !o.noCam && inside(o, x, z, 0.5))) { want = Math.max(1.4, d - 0.7); break; } }
@@ -59,6 +62,7 @@ function step(dt) {
     V3.LerpToRef(look, new V3(G.x + Math.sin(G.h) * (2 - G.ins * 1.2), 0.95 - G.ins * 0.35 + G.y * 0.5, G.z + Math.cos(G.h) * (2 - G.ins * 1.2)), Math.min(1, k * 1.6), look); cam.setTarget(look);
   }
   stepHunt(dt); stepHorses(dt); stepDucks(dt); stepCat(dt); stepPeople(dt); stepHouses(dt);
+  if (typeof stepMoninpeli === 'function') stepMoninpeli(dt);
   // valo-opaste
   const lead = G.mode === 'play' && (G.carry || G.item); beam.setEnabled(!!lead);
   if (lead) {
@@ -76,5 +80,5 @@ function step(dt) {
 }
 menu(); $('load').remove();
 addEventListener('resize', () => { engine.resize(); if (G.mode !== 'menu') score(); });
-window.sorsapeli = {P, get tulokset() { return tulokset; }, jono, ajot, LISTAT, avaaTaulu, suljeTaulu, piirra, cat, gadget, useGadget, setGadget, cam, dogs, G, H, HUNT, ARENA, owner, cakes, horses, joyIn, ducks, people, TASKS, obstacles, inside, floorAt, press: () => { wantJump = true; }, step, scene, engine, start, skill, swapDog, pondField, wall, route, LEVEL, keys};
+window.sorsapeli = {P, get tulokset() { return tulokset; }, jono, ajot, LISTAT, avaaTaulu, suljeTaulu, piirra, cat, gadget, useGadget, setGadget, cam, dogs, G, H, HUNT, ARENA, owner, cakes, horses, joyIn, ducks, people, TASKS, obstacles, inside, floorAt, press: () => { wantJump = true; }, step, scene, engine, start, skill, swapDog, pondField, wall, route, LEVEL, keys, MP, luoHuone, liityHuoneeseen, aloitaHuone, poistuHuoneesta};
 engine.runRenderLoop(() => { step(Math.min(engine.getDeltaTime() / 1000, 0.05)); scene.render(); });

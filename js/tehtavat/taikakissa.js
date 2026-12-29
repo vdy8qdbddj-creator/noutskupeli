@@ -47,6 +47,13 @@ function stepCat(dt) {
     if (w && (gadget.t -= dt) <= 0) { setGadget(false); for (let k = 0; k < 12; k++) puff(G.x, G.z, 1.2 + G.y, 2); score(); }
   }
   const c = cat, el = $('meow'), on = G.mode === 'play' || G.mode === 'win' || G.mode === 'tauko'; let bub = false;
+  if (typeof MP !== 'undefined' && MP.on && !MP.host) {
+    cat.zoomT = G.zoom > 0 && DOGS[G.dog].id === 'isle' ? 0 : cat.zoomT + dt;
+    const vis = on && c.gone <= 0; c.root.setEnabled(vis);
+    if (vis) { c.root.position.set(c.x, 0, c.z); c.root.rotation.y = c.ang; }
+    if (G.mode === 'play' && vis && Math.hypot(c.x - G.x, c.z - G.z) < (cat.zoomT < 0.4 ? CAT.reach : 1.1) && G.y < 1.6 && cat.zoomT < 0.4) catCaught();
+    el.hidden = true; return;
+  }
   cat.zoomT = G.zoom > 0 && DOGS[G.dog].id === 'isle' ? 0 : cat.zoomT + dt;
   if (on && c.gone > 0 && (c.gone -= dt) <= 0) { placeCat(32); if (G.mode === 'play' && c.seen && !gadget.on && toastT < 1.5) say(`Miau! Taikakissa naukuu nyt ${catArea()}.`, 3.5); }
   const far = V(c), vis = on && c.gone <= 0 && far < 90; c.root.setEnabled(vis);

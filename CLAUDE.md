@@ -6,3 +6,4 @@ Lasten kanssa tehtävä selainpeli. Lue README.md ennen muutoksia. Tekstit ja ko
 - Ei oikeita nimiä, chattia eikä salasanoja koodiin. Repo on julkinen. Yhteisen listan salasana on vain Firebasen säännöissä.
 - Pelaajan ainoa vapaa teksti on nimimerkki. Se tarkistetaan (`nimesta`) ja näytetään aina `textContent`-arvona.
 - Kasvata `?v=`-numeroa tiedostossa `index.html` jokaisessa julkaisussa.
+- Yhteispeli on tiedostossa `js/moninpeli.js`. Yksinpeli ei saa muuttua. Huoneiden säännöt ovat tiedostossa `firebase-saannot.json`.

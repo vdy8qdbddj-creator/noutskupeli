@@ -25,7 +25,12 @@ function endHunt(caught) {
 }
 function stepHunt(dt) {
   if (G.mode !== 'play') return;
-  const near = inside(ARENA, G.x, G.z, 8), inn = inArena(G.x, G.z, -0.6), full = G.carry || G.item; H.wait -= dt;
+  if (typeof MP !== 'undefined' && MP.on && !MP.host) {
+    if (H.st === 'on') cakes.forEach((c, i) => { if (c.on && c.k > 0.5 && Math.hypot(c.x - G.x, c.z - G.z) < 1.05 && G.y < 0.9) mpNappaaKakka(c, i); });
+    return;
+  }
+  const koirat = typeof mpKoirat === 'function' ? mpKoirat() : [{x: G.x, z: G.z, y: G.y}];
+  const near = koirat.some(k => inside(ARENA, k.x, k.z, 8)), inn = koirat.some(k => inArena(k.x, k.z, -0.6)), full = G.carry || G.item; H.wait -= dt;
   if (H.st === 'rest') { if (H.wait <= 0) { H.st = 'offer'; fillArena(); } }
   else if (H.st === 'idle' && near) {
     if (full) { if (!H.told) { H.told = true; say('Suu on täynnä! Vie saalis ensin perille ja tule sitten kakkajahtiin.', 4); } }
@@ -37,17 +42,21 @@ function stepHunt(dt) {
     H.t += dt; H.mag -= dt;
     for (const c of cakes) if (c.on && c.k > 0.5) {
       let d = V(c); if (H.mag > 0 && d < 4.6 && d > 0.1) { const q = Math.min(d, 13 * dt) / d; c.x += (G.x - c.x) * q; c.z += (G.z - c.z) * q; c.m.position.set(c.x, 0.3, c.z); d = V(c); }
-      if (d < 1.05 && G.y < 0.9) { c.on = false; c.m.setEnabled(false); H.n++; score(); play('pickup'); for (let k = 0; k < 3; k++) puff(c.x, c.z, 0.4, 2); if (H.n % 10 === 0) say(`Hurjaa, jo ${H.n} kakkaa!`, 2); }
+      if (typeof MP !== 'undefined' && MP.on) {
+        const ottaja = koirat.find(k => Math.hypot(c.x - k.x, c.z - k.z) < 1.05 && (k.y || 0) < 0.9);
+        if (ottaja && ottaja.id === MP.id) mpNappaaKakka(c, cakes.indexOf(c));
+        else if (ottaja && MP.otto && MP.otto['k' + cakes.indexOf(c)] === ottaja.id) { c.on = false; c.m.setEnabled(false); H.n++; score(); }
+      } else if (d < 1.05 && G.y < 0.9) { c.on = false; c.m.setEnabled(false); H.n++; score(); play('pickup'); for (let k = 0; k < 3; k++) puff(c.x, c.z, 0.4, 2); if (H.n % 10 === 0) say(`Hurjaa, jo ${H.n} kakkaa!`, 2); }
     }
     if (H.t > HUNT.notice) {
       if (!H.seen) { H.seen = true; say('Tallinomistaja huomasi sinut! Karkuun!', 3); }
       const sp = Math.min(HUNT.topSpeed, HUNT.ownerSpeed + (H.t - HUNT.notice) * HUNT.speedUp), b = G.bait && inArena(G.bait.x, G.bait.z, 0) ? G.bait : null;
       owner.sweeping = false;
       if (b) { ownerGo(b.x, b.z + 0.9, sp + 1); if (Math.hypot(b.x - owner.x, b.z - owner.z) < 1.3) { owner.to = null; owner.sweeping = true; if ((H.sweep += dt) > HUNT.sweep) { H.sweep = 0; G.bait.t = 0; } } }
-      else { H.sweep = 0; ownerGo(G.x, G.z, sp); }
-      if (!b && V(owner) < 1.2) return endHunt(true);
+      else { const kohde = typeof mpLahin === 'function' ? mpLahin(owner.x, owner.z) : G; ownerGo(kohde.x, kohde.z, sp); }
+      if (!b && koirat.some(k => Math.hypot(k.x - owner.x, k.z - owner.z) < 1.2)) return endHunt(true);
     }
-    if (!inArena(G.x, G.z, 0.8)) endHunt(false);
+    if (!koirat.some(k => inArena(k.x, k.z, 0.8))) endHunt(false);
   } else if (H.st === 'kick') { // koira juoksee ovesta pihalle
     H.kt += dt; const out = G.z > DOORZ - 1.5 && Math.abs(G.x - HA) < 2, tx = HA, tz = out ? DOORZ + 7 : DOORZ - 1;
     const a = Math.atan2(tx - G.x, tz - G.z); G.h += Math.atan2(Math.sin(a - G.h), Math.cos(a - G.h)) * Math.min(1, dt * 14);

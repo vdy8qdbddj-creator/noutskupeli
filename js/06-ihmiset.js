@@ -16,7 +16,7 @@ function floorAt(x, z, y) { // korkein alusta koiran alla
   let f = {h: 0}; for (const o of obstacles) if (!o.thin && o.h < 2.2 && o.h > f.h && y >= o.h - 0.3 && inside(o, x, z, 0.12)) f = o; return f;
 }
 function taskDone(t, p) {
-  const tulos = t.lista ? tehtavaValmis(t.lista) : ''; t.st = 'valmis'; t.tehty = true; G.item = null; t.root.parent = null; t.root.setEnabled(false); score(); talk(p, t.thanks); play('win');
+  const tulos = t.lista && !(typeof MP !== 'undefined' && MP.on && !MP.host) ? tehtavaValmis(t.lista) : ''; t.st = 'valmis'; t.tehty = true; G.item = null; t.root.parent = null; t.root.setEnabled(false); if (typeof MP !== 'undefined' && MP.on) fbPut('/otto/' + t.id, 'kotona').catch(() => {}); score(); talk(p, t.thanks); play('win');
   for (let k = 0; k < 10; k++) puff(p.x, p.z, 1 + Math.random(), 3);
   say(`Tehtävä valmis: ${t.name}! ${tulos}`, 6);
 }
@@ -57,8 +57,11 @@ function stepPeople(dt) {
     if (t.st !== 'kesken' || G.item === t) continue;
     t.root.position.y = t.y + 0.12 + Math.sin(G.t * 3) * 0.07; t.root.rotation.y = G.t * 1.5;
     if (G.mode === 'play' && !G.carry && !G.item && V(t) < 1.05 && Math.abs(G.y - t.y) < 0.55) {
-      G.talk = null; G.item = t; t.root.parent = dogs[G.dog].mouth; t.root.position.set(0, -0.1, 0.05); t.root.rotation.set(0, Math.PI / 2, 0); t.root.scaling.setAll(1.1); play('pickup');
-      dist = makeField(p.x, p.z, 1.8); say(`${t.name} löytyi! Seuraa valoja takaisin.`, 4);
+      if (typeof MP !== 'undefined' && MP.on) mpNappaaEsine(t);
+      else {
+        G.talk = null; G.item = t; t.root.parent = dogs[G.dog].mouth; t.root.position.set(0, -0.1, 0.05); t.root.rotation.set(0, Math.PI / 2, 0); t.root.scaling.setAll(1.1); play('pickup');
+        dist = makeField(p.x, p.z, 1.8); say(`${t.name} löytyi! Seuraa valoja takaisin.`, 4);
+      }
     }
   }
   const T = G.talk, el = $('talk'); let show = false;

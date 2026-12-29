@@ -10,6 +10,71 @@
           }
         }
       }
+    },
+    "pelit": {
+      "$koodi": {
+        ".read": "$koodi.matches(/^[A-HJ-NP-Z2-9]{4}$/)",
+        ".write": "$koodi.matches(/^[A-HJ-NP-Z2-9]{4}$/) && ((!data.exists() && newData.exists() && newData.child('tila').val() === 'aula' && newData.child('isanta').isString() && newData.child('pelaajat').hasChildren() && newData.child('luotu').isNumber() && newData.child('syke').isNumber()) || (!newData.exists() && data.exists() && (data.child('syke').val() < now - 180000 || !data.child('pelaajat').hasChildren())))",
+        "isanta": {
+          ".write": "$koodi.matches(/^[A-HJ-NP-Z2-9]{4}$/)",
+          ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9]{8,20}$/)"
+        },
+        "luotu": {
+          ".write": "$koodi.matches(/^[A-HJ-NP-Z2-9]{4}$/)",
+          ".validate": "newData.isNumber() && newData.val() > 0"
+        },
+        "syke": {
+          ".write": "$koodi.matches(/^[A-HJ-NP-Z2-9]{4}$/)",
+          ".validate": "newData.isNumber() && newData.val() > 0"
+        },
+        "tila": {
+          ".write": "$koodi.matches(/^[A-HJ-NP-Z2-9]{4}$/)",
+          ".validate": "newData.isString() && newData.val().matches(/^(aula|peli|loppu)$/)"
+        },
+        "siemen": {
+          ".write": "$koodi.matches(/^[A-HJ-NP-Z2-9]{4}$/)",
+          ".validate": "newData.isNumber()"
+        },
+        "paikat": {
+          ".write": "$koodi.matches(/^[A-HJ-NP-Z2-9]{4}$/)",
+          ".validate": "newData.hasChildren() && newData.numChildren() <= 8"
+        },
+        "maailma": {
+          ".write": "$koodi.matches(/^[A-HJ-NP-Z2-9]{4}$/)",
+          ".validate": "newData.hasChildren()"
+        },
+        "otto": {
+          "$esine": {
+            ".write": "$koodi.matches(/^[A-HJ-NP-Z2-9]{4}$/) && $esine.matches(/^[a-z0-9]{1,16}$/)",
+            ".validate": "newData.isString() && newData.val().matches(/^$|^kotona$|^[a-z0-9]{8,20}$/)"
+          }
+        },
+        "pelaajat": {
+          ".validate": "newData.numChildren() <= 4",
+          "$pelaaja": {
+            ".write": "$koodi.matches(/^[A-HJ-NP-Z2-9]{4}$/) && $pelaaja.matches(/^[a-z0-9]{8,20}$/) && (!data.exists() || !newData.exists() || newData.child('avain').val() === data.child('avain').val() || data.child('syke').val() < now - 14000)",
+            ".validate": "!newData.exists() || (newData.hasChildren() && newData.child('avain').isString() && newData.child('avain').val().matches(/^[a-z0-9]{8,32}$/) && newData.child('nimi').isString() && newData.child('nimi').val().matches(/^([a-z0-9-]|_[aeos]){2,28}$/) && newData.child('koira').isNumber() && newData.child('koira').val() >= 0 && newData.child('koira').val() <= 2 && newData.child('liittyi').isNumber() && newData.child('syke').isNumber())",
+            "x": { ".validate": "!newData.exists() || (newData.isNumber() && newData.val() >= -120 && newData.val() <= 120)" },
+            "z": { ".validate": "!newData.exists() || (newData.isNumber() && newData.val() >= -120 && newData.val() <= 120)" },
+            "y": { ".validate": "!newData.exists() || (newData.isNumber() && newData.val() >= -2 && newData.val() <= 40)" },
+            "h": { ".validate": "!newData.exists() || newData.isNumber()" },
+            "v": { ".validate": "!newData.exists() || (newData.isNumber() && newData.val() >= -30 && newData.val() <= 30)" },
+            "ph": { ".validate": "!newData.exists() || newData.isNumber()" },
+            "air": { ".validate": "!newData.exists() || newData.isBoolean()" },
+            "squat": { ".validate": "!newData.exists() || newData.isBoolean()" },
+            "sniff": { ".validate": "!newData.exists() || newData.isBoolean()" },
+            "zoom": { ".validate": "!newData.exists() || newData.isBoolean()" },
+            "carry": { ".validate": "!newData.exists() || (newData.isNumber() && newData.val() >= -1 && newData.val() <= 5)" },
+            "item": { ".validate": "!newData.exists() || (newData.isString() && newData.val().matches(/^$|^[a-z]{1,20}$/))" },
+            "pyynto": { ".validate": "!newData.exists() || (newData.isString() && newData.val().matches(/^$|^[a-z0-9]{1,16}$/))" },
+            "avain": { ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9]{8,32}$/)" },
+            "nimi": { ".validate": "newData.isString() && newData.val().matches(/^([a-z0-9-]|_[aeos]){2,28}$/)" },
+            "koira": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 2" },
+            "liittyi": { ".validate": "newData.isNumber()" },
+            "syke": { ".validate": "newData.isNumber()" }
+          }
+        }
+      }
     }
   }
 }

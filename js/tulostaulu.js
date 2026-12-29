@@ -34,7 +34,7 @@ function aloitaAika(id) { if (!ajot.has(id)) { ajot.set(id, 0); score(); } }
 const kello = id => ajot.has(id) ? ` <b class="kello" data-ajo="${id}">${aika(Math.floor(ajot.get(id) * 10))}</b>` : '';
 function stepAjat(dt) {
   if (G.mode !== 'play') return;
-  for (const [id, s] of ajot) ajot.set(id, s + dt);
+  if (!(typeof MP !== 'undefined' && MP.on && !MP.host)) for (const [id, s] of ajot) ajot.set(id, s + dt);
   document.querySelectorAll('[data-ajo]').forEach(e => { const t = aika(Math.floor((ajot.get(e.dataset.ajo) || 0) * 10)); if (e.textContent !== t) e.textContent = t; });
 }
 // Tehtävä valmis: kirjaa tuloksen ja palauttaa pelaajalle näytettävän tekstin
@@ -86,7 +86,7 @@ function piirra() {
 function avaaTaulu(id) {
   if (!$('taulu').hidden) return;
   if (id) P.taulu = id;
-  if (G.mode === 'play') G.mode = 'tauko'; // peli odottaa
+  if (G.mode === 'play' && !(typeof MP !== 'undefined' && MP.on)) G.mode = 'tauko'; // peli odottaa, yhteispeli jatkuu
   for (const k in keys) keys[k] = false; joyId = null; joyIn.x = joyIn.y = 0; knob.style.transform = '';
   $('sulje').textContent = G.mode === 'tauko' ? 'Jatka peliä' : 'Sulje';
   $('taulu').hidden = false; piirra(); paivita(); $('sulje').focus({preventScroll: true});
