@@ -51,8 +51,9 @@ function stepDucks(dt) {
   });
 }
 function finish() {
-  G.mode = 'win';
   const yhteinen = typeof MP !== 'undefined' && MP.on;
+  if (yhteinen) { if (MP.juhlittu) return; MP.juhlittu = true; } // voitto juhlitaan vain kerran
+  G.mode = 'win';
   if (yhteinen && P.nimi) { const vanha = P.nimi; P.nimi = mpJoukkue() || vanha; var tulos = MP.host ? tehtavaValmis('aika_sorsat') : (MP.tulos || ''); P.nimi = vanha; }
   else var tulos = tehtavaValmis('aika_sorsat');
   score(); play('win');

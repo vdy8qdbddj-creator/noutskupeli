@@ -2,7 +2,7 @@
 // Pelit käyttävät samaa Firebase Realtime Databasea kuin tulostaulu, mutta eri polkua: /pelit/KOODI.
 // Pelaaja kirjoittaa vain oman solmunsa. Tavarat lukitaan polkuun otto, jotta kaksi koiraa ei saa samaa esinettä.
 const KOODIABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-const MP = {on: false, host: false, koodi: '', id: '', avain: '', liittyi: 0, tila: '', data: null, vieraat: [], otto: {}, pyynto: '', lukko: false, vie: false, lahetys: 0, maailmaT: 0, sykeT: 0, kuuntelu: null, valmis: false, aloitus: null, tulos: ''};
+const MP = {on: false, host: false, koodi: '', id: '', avain: '', liittyi: 0, tila: '', data: null, vieraat: [], otto: {}, pyynto: '', lukko: false, vie: false, lahetys: 0, maailmaT: 0, sykeT: 0, kuuntelu: null, valmis: false, aloitus: null, tulos: '', alkoi: 0, juhlittu: false, matkalla: 0, maailmoja: 0};
 const listaksi = x => !x ? [] : Array.isArray(x) ? x : Object.keys(x).sort((a, b) => a - b).map(k => x[k]);
 const pari = p => Array.isArray(p) ? p : p && typeof p === 'object' ? [p[0] ?? p.x, p[1] ?? p.z] : [0, 0];
 const palveluKanta = () => {
@@ -77,7 +77,7 @@ function piirraAula() {
     e.append(tee('b', nimi(p.nimi)), tee('span', DOGS[p.koira | 0] ? DOGS[p.koira | 0].name : 'Koira'), tee('small', id === (MP.data.isanta || '') ? 'Isäntä' : 'Pelaaja'));
     return e;
   }));
-  $('aulaohje').textContent = MP.host ? 'Kerro kaverille huonekoodi. Kun kaikki ovat paikalla, aloita peli.' : 'Odota, että isäntä aloittaa pelin.';
+  $('aulaohje').textContent = MP.host ? 'Kerro kaverille huonekoodi. Mukaan voi tulla myös kesken pelin.' : 'Odota, että isäntä aloittaa pelin.';
   $('aulaaloita').hidden = !MP.host; $('aulaaloita').disabled = rivit.length < 1;
 }
 function naytaAula() { $('aula').hidden = false; $('liityikkuna').hidden = true; $('menu').hidden = true; piirraAula(); }
@@ -113,17 +113,37 @@ function omaTila() {
 }
 async function lahetaOma(heti) {
   if (!MP.on) return;
-  try { await fbPatch('/pelaajat/' + MP.id, omaTila()); } catch (e) { if (heti) mpVirhe(e); }
+  MP.matkalla++;
+  try { await (MP.kesken = fbPatch('/pelaajat/' + MP.id, omaTila())); } catch (e) { if (heti) mpVirhe(e); }
+  MP.matkalla--;
+}
+function vaihdaVieraanKoira(v, i) { // jokainen koira rakennetaan vain kerran, ja suussa oleva saalis siirtyy uudelle koiralle
+  if (v.koiraMalli === i) return;
+  const vanha = v.koira, uusi = v.koirat[i] ??= buildDog(DOGS[i]);
+  if (vanha) {
+    for (const n of [...ducks, ...spaceDucks, ...TASKS.filter(t => t.item)]) if (n.root.parent === vanha.mouth) n.root.parent = uusi.mouth;
+    uusi.root.position.copyFrom(vanha.root.position); uusi.root.rotation.copyFrom(vanha.root.rotation); uusi.root.setEnabled(vanha.root.isEnabled()); vanha.root.setEnabled(false);
+    if (vanha.root.isEnabled() || uusi.root.isEnabled()) for (let k = 0; k < 8; k++) puff(v.x, v.z, 1, 3);
+  } else uusi.root.setEnabled(false);
+  v.koira = uusi; v.koiraMalli = i;
+}
+function poistaVieras(v) { // saalis irti ennen kuin koirat poistetaan
+  for (const k of v.koirat) if (k) {
+    for (const d of [...ducks, ...spaceDucks]) if (d.root.parent === k.mouth) { d.root.parent = null; d.root.scaling.setAll(DUCK_SCALE); }
+    for (const t of TASKS) if (t.item && t.root.parent === k.mouth) { t.root.parent = null; t.root.position.set(t.x || 0, t.y || 0, t.z || 0); t.root.scaling.setAll(1); }
+    k.root.dispose();
+  }
+  v.nimilappu.remove();
 }
 function varmistaKaveri(id, p) {
   let v = MP.vieraat.find(q => q.id === id);
   if (!v) {
-    const malli = DOGS[p.koira | 0] || DOGS[0], koira = buildDog(malli);
     const nimilappu = tee('span', nimi(p.nimi), 'nimilappu'); $('nimilaput').append(nimilappu);
-    v = {id, koira, nimilappu, buf: [], x: 0, z: -17, y: 0, h: 0, v: 0, ph: 0, elossa: true};
+    v = {id, koira: null, koirat: [], koiraMalli: -1, nimilappu, buf: [], x: 0, z: -17, y: 0, h: 0, v: 0, ph: 0, elossa: true};
     MP.vieraat.push(v);
+    if (MP.valmis && nyt() - MP.alkoi > 3000) say(`${nimi(p.nimi)} liittyi peliin!`, 3);
   }
-  if (v.koiraMalli !== (p.koira | 0) && G.mode === 'play') { /* ulkonäkö valitaan alussa */ }
+  vaihdaVieraanKoira(v, DOGS[p.koira | 0] ? p.koira | 0 : 0);
   v.nimi = p.nimi; v.koiraI = p.koira | 0; v.elossa = tuore(p.syke, 14000);
   v.nimilappu.textContent = nimi(p.nimi);
     v.buf.push({t: nyt(), x: p.x || 0, z: p.z || -17, y: p.y || 0, h: p.h || 0, v: p.v || 0, ph: p.ph || 0, air: !!p.air, squat: !!p.squat, sniff: !!p.sniff, zoom: !!p.zoom, carry: p.carry ?? -1, kuu: !!p.kuu, item: p.item || ''});
@@ -138,7 +158,7 @@ function paivitaVieraat() {
     nahdyt.add(id); const v = varmistaKaveri(id, p);
     v.koira.root.setEnabled((G.mode === 'play' || G.mode === 'win' || G.mode === 'tauko') && !!v.buf.at(-1)?.kuu === !!WORLD.kuu);
   }
-  for (const v of MP.vieraat) if (!nahdyt.has(v.id)) { v.elossa = false; v.koira.root.setEnabled(false); v.nimilappu.hidden = true; }
+  MP.vieraat = MP.vieraat.filter(v => nahdyt.has(v.id) || poistaVieras(v));
 }
 const sKuussa = v => !!(v.buf[v.buf.length - 1] && v.buf[v.buf.length - 1].kuu);
 function piirraVieraat(dt) {
@@ -146,8 +166,7 @@ function piirraVieraat(dt) {
   for (const v of MP.vieraat) {
     if (!v.elossa || (G.mode !== 'play' && G.mode !== 'win' && G.mode !== 'tauko') || !!sKuussa(v) !== !!WORLD.kuu) { v.koira.root.setEnabled(false); v.nimilappu.hidden = true; continue; }
     v.koira.root.setEnabled(true);
-    if (!v.kypara && typeof teeKypara === 'function') v.kypara = teeKypara(v.koira.head, 0.08, 1.22);
-    if (v.kypara) v.kypara.setEnabled(!!WORLD.kuu);
+    (v.koira.kypara ??= teeKypara(v.koira.head, 0.08, 1.22)).setEnabled(!!WORLD.kuu);
     let a = v.buf[0], b = v.buf[v.buf.length - 1];
     for (let i = 0; i < v.buf.length - 1; i++) if (v.buf[i].t <= t && v.buf[i + 1].t >= t) { a = v.buf[i]; b = v.buf[i + 1]; break; }
     const k = a && b && b.t > a.t ? Math.max(0, Math.min(1, (t - a.t) / (b.t - a.t))) : 1, s = b || a || v;
@@ -201,7 +220,7 @@ function sovellaMaailma(m) {
   if (m.h) { H.st = m.h.st; H.n = m.h.n; H.t = m.h.t; owner.x = m.h.ox; owner.z = m.h.oz; listaksi(m.h.cakes).forEach((c, i) => { const q = cakes[i]; if (!q) return; if (c) { const xz = pari(c); q.on = true; q.x = xz[0]; q.z = xz[1]; q.m.position.set(q.x, 0.09, q.z); q.m.setEnabled(true); q.k = 1; q.m.scaling.setAll(1.15); } else { q.on = false; q.m.setEnabled(false); } }); }
   if (m.c) { Object.assign(cat, {x: m.c.x, z: m.c.z, n: m.c.n, seen: m.c.seen, gone: m.c.gone, run: m.c.run, ang: m.c.ang}); }
   if (m.ajat) { ajot.clear(); for (const [id, s] of Object.entries(m.ajat)) ajot.set(id, s); }
-  if (m.voitettu && G.mode === 'play' && G.saved >= 6) finish();
+  if (m.voitettu && G.mode === 'play' && G.saved >= 6 && !MP.juhlittu) finish();
   if (typeof m.as === 'number') WORLD.saved = m.as;
   if (m.a) listaksi(m.a).forEach((r, i) => {
     const d = spaceDucks[i]; if (!d || !r) return;
@@ -320,6 +339,8 @@ function siivoaPoistuneet() {
     fbPoista('/pelaajat/' + id);
     for (const [e, kuka] of Object.entries(MP.otto || {})) if (kuka === id) fbPut('/otto/' + e, '').catch(() => {});
   }
+  // Lähteneen pelaajan saalis vapautuu, vaikka hän olisi sulkenut sivun
+  for (const [e, kuka] of Object.entries(MP.otto || {})) if (kuka && kuka !== 'kotona' && !pelaajat[kuka] && !/^k\d+$/.test(e)) fbPut('/otto/' + e, '').catch(() => {});
   const jarj = Object.entries(pelaajat).filter(([, p]) => p && p.nimi && tuore(p.syke, 14000)).sort((a, b) => (a[1].liittyi || 0) - (b[1].liittyi || 0) || a[0].localeCompare(b[0]));
   for (const [id] of jarj.slice(PELAAJIA_MAX)) if (id !== MP.id) fbPoista('/pelaajat/' + id);
   if (!tuore(MP.data.syke, 20000) && MP.data.isanta !== MP.id) {
@@ -347,7 +368,7 @@ async function liityHuoneeseen(koodi) {
     const data = await fbHae('');
     if (!data || !data.pelaajat) { $('liityvirhe').textContent = 'Huonetta ei löytynyt. Tarkista koodi.'; return; }
     if (!tuore(data.syke, 180000) && !tuore(data.luotu, 180000)) { $('liityvirhe').textContent = 'Huone on vanhentunut. Pyydä uusi koodi.'; return; }
-    if (data.tila !== 'aula') { $('liityvirhe').textContent = 'Peli on jo alkanut. Odota uutta huonetta.'; return; }
+    if (data.tila !== 'aula' && data.tila !== 'peli') { $('liityvirhe').textContent = 'Peli on jo päättynyt. Pyydä uusi koodi.'; return; }
     const taynna = () => { $('liityvirhe').textContent = 'Huone on täynnä. Siihen mahtuu neljä pelaajaa.'; };
     if (pelaajaMaara(data.pelaajat) >= PELAAJIA_MAX) return taynna();
     MP.id = satunnainen(12); MP.avain = satunnainen(16); MP.liittyi = nyt(); MP.host = false; MP.valmis = false; MP.on = true; MP.data = data;
@@ -359,7 +380,9 @@ async function liityHuoneeseen(koodi) {
     if (jarjestys.length > PELAAJIA_MAX && !jarjestys.slice(0, PELAAJIA_MAX).some(([id]) => id === MP.id)) {
       await fbPoista('/pelaajat/' + MP.id); MP.on = false; MP.id = ''; return taynna();
     }
-    kuunteleHuone(); naytaAula();
+    MP.data = await fbHae('') || data;
+    kuunteleHuone();
+    if (MP.data.tila === 'peli') kaynnistaYhteispeli(true); else naytaAula(); // käynnissä olevaan peliin pääsee suoraan
   } catch (e) { MP.on = false; mpVirhe(e); }
 }
 async function aloitaHuone() {
@@ -370,24 +393,34 @@ async function aloitaHuone() {
     MP.valmis = false; kaynnistaYhteispeli();
   } catch (e) { mpVirhe(e); }
 }
-function kaynnistaYhteispeli() {
+function kaynnistaYhteispeli(kesken) {
   if (MP.valmis || !MP.data || MP.data.tila !== 'peli') return;
-  MP.valmis = true; piilotaAula();
+  MP.valmis = true; MP.alkoi = nyt(); MP.juhlittu = false; piilotaAula(); $('liityikkuna').hidden = true;
   const ids = Object.keys(MP.data.pelaajat || {}).sort();
   const oma = Math.max(0, ids.indexOf(MP.id));
   start(G.dog, {paikat: listaksi(MP.data.paikat).map(pari).slice(0, PAIKKOJA_MAX), x: (oma - (ids.length - 1) / 2) * 1.3, z: -17});
-  $('dogs').hidden = true; $('poistu').hidden = false;
-  say('Yhteispeli alkoi! Auttakaa toisianne.', 4);
+  $('dogs').hidden = false; $('poistu').hidden = false; $('poistu').textContent = `Huone ${MP.koodi} · Poistu`;
+  score(); const m = kesken && MP.data.maailma;
+  if (m) { // kesken tullut: jo kotona olevat sorsat uivat valmiiksi, eikä muiden voittoa juhlita uudelleen
+    if (m.s >= 6) MP.juhlittu = true;
+    if (m.as >= 8) WORLD.palkittu = true;
+    listaksi(m.d).forEach((r, i) => { if (r && ducks[i] && (r[0] === 'swim' || r[0] === 'drop')) Object.assign(ducks[i], {state: 'swim', x: r[1], z: r[2], t: i * 1.05}); });
+    MP.otto = MP.data.otto || {}; sovellaMaailma(m); paivitaVieraat();
+  }
+  say(kesken ? 'Pääsit mukaan peliin! Auta kavereita.' : 'Yhteispeli alkoi! Auttakaa toisianne.', 4);
 }
 async function poistuHuoneesta(hiljaa) {
   if (!MP.on && !MP.koodi) { piilotaAula(); $('liityikkuna').hidden = true; if (G.mode !== 'play') menu(); return; }
   const koodi = MP.koodi, id = MP.id, host = MP.host;
   if (MP.kuuntelu) { MP.kuuntelu.close(); MP.kuuntelu = null; }
   MP.on = false; MP.valmis = false; MP.data = null;
-  for (const v of MP.vieraat) { v.koira.root.setEnabled(false); v.nimilappu.remove(); }
+  const omat = Object.entries(MP.otto || {}).filter(([, kuka]) => kuka === id).map(([e]) => e);
+  for (const v of MP.vieraat) poistaVieras(v);
   MP.vieraat = []; $('nimilaput').replaceChildren(); $('dogs').hidden = false; $('poistu').hidden = true; piilotaAula(); $('liityikkuna').hidden = true;
   try {
-    MP.koodi = koodi; await fbPoista('/pelaajat/' + id);
+    await Promise.resolve(MP.kesken).catch(() => {}); // myöhässä perille tuleva sijainti ei saa luoda pelaajaa uudelleen
+    MP.koodi = koodi; for (const e of omat) await fbPut('/otto/' + e, ''); // kesken jäänyt saalis vapaaksi muille
+    await fbPoista('/pelaajat/' + id);
     const jaljella = await fbHae('/pelaajat');
     if (!jaljella) await fbPoista('');
     else if (host) { const seuraava = Object.keys(jaljella)[0]; if (seuraava) await fbPatch('', {isanta: seuraava, syke: nyt()}); }
@@ -401,7 +434,9 @@ function stepMoninpeli(dt) {
   if (!MP.on) return;
   piirraVieraat(dt);
   MP.sykeT += dt; MP.lahetys += dt; MP.maailmaT += dt;
-  if (MP.lahetys > 0.08) { MP.lahetys = 0; lahetaOma(); }
+  if (MP.lahetys > 0.08 && MP.matkalla < 10) { // hidas verkko: ei kasata lähetyksiä jonoon
+    MP.lahetys = 0; lahetaOma();
+  }
   if (MP.sykeT > 2) {
     MP.sykeT = 0; lahetaOma();
     if (MP.host) { fbPatch('', {syke: nyt()}).catch(() => {}); siivoaPoistuneet(); kasittelePyynnot(); }
@@ -410,7 +445,7 @@ function stepMoninpeli(dt) {
       if (jaljella[0] && jaljella[0][0] === MP.id) { MP.host = true; fbPatch('', {isanta: MP.id, syke: nyt()}).catch(() => {}); say('Sinusta tuli huoneen isäntä.', 3); }
     }
   }
-  if (MP.host && G.mode === 'play' && MP.maailmaT > 0.1) { MP.maailmaT = 0; synkkaaOtot(); fbPut('/maailma', kokoaMaailma()).catch(() => {}); }
+  if (MP.host && G.mode === 'play' && MP.maailmaT > 0.1 && MP.maailmoja < 10) { MP.maailmaT = 0; synkkaaOtot(); MP.maailmoja++; fbPut('/maailma', kokoaMaailma()).catch(() => {}).finally(() => { MP.maailmoja--; }); }
 }
 addEventListener('pagehide', () => { if (MP.on) { navigator.sendBeacon?.(peliOsoite('/pelaajat/' + MP.id), ''); fetch(peliOsoite('/pelaajat/' + MP.id), {method: 'DELETE', keepalive: true}).catch(() => {}); } });
 $('luohuone').onclick = () => { $('luohuone').blur(); kysyNimi(() => luoHuone()); };

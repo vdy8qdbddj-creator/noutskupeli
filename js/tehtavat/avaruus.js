@@ -15,8 +15,7 @@ function naytaKyparat(on) {
   dogHats.forEach(h => h.setEnabled(on));
   folkHats.forEach(h => h.setEnabled(on));
   if (typeof MP !== 'undefined') for (const v of MP.vieraat || []) {
-    if (!v.kypara) v.kypara = teeKypara(v.koira.head, 0.08, 1.22);
-    v.kypara.setEnabled(on && v.elossa);
+    (v.koira.kypara ??= teeKypara(v.koira.head, 0.08, 1.22)).setEnabled(on && v.elossa);
   }
 }
 
@@ -48,7 +47,7 @@ let earthMeshes = null;
 function kuuluu(m, juuri) { let p = m; while (p) { if (p === juuri) return true; p = p.parent; } return false; }
 function kokoaMaa() {
   if (earthMeshes) return;
-  const hahmot = [...dogs.map(d => d.root), ...people.map(p => p.root), ...horses.map(h => h.root), cat.root, gadget.root, ...ducks.map(d => d.root), ...spaceDucks.map(d => d.root)];
+  const hahmot = [...dogs.map(d => d.root), ...people.map(p => p.root), ...horses.map(h => h.root), cat.root, gadget.root, ...ducks.map(d => d.root), ...spaceDucks.map(d => d.root), ...(typeof MP !== 'undefined' ? MP.vieraat.flatMap(v => v.koirat.filter(Boolean).map(k => k.root)) : [])];
   earthMeshes = scene.meshes.filter(m => {
     if (!m || kuuluu(m, moonRoot) || kuuluu(m, moonGate.root) || kuuluu(m, earthGate.root)) return false;
     return !hahmot.some(r => kuuluu(m, r));

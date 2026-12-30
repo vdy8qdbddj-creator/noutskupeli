@@ -11,7 +11,7 @@ function say(text, s = 3.2) { $('toast').textContent = text; $('toast').style.op
 const H = {st: 'idle', n: 0, t: 0, best: 0, mag: 0, wait: 0, told: false, seen: false, sweep: 0, kt: 0};
 const audio = {};
 function play(name) { if (!SOUNDS[name]) return; const a = audio[name] ??= new Audio(SOUNDS[name]); a.currentTime = 0; a.play().catch(() => {}); }
-function score() { piirraTilanne(); if (innerHeight >= 480) $('toast').style.top = Math.max(104, $('score').getBoundingClientRect().bottom + 10) + 'px'; else $('toast').style.top = ''; }
+function score() { piirraTilanne(); if (innerHeight >= 480) $('toast').style.top = Math.max(104, $('score').getBoundingClientRect().bottom + 10, $('poistu').getBoundingClientRect().bottom + 10) + 'px'; else $('toast').style.top = ''; }
 function piirraTilanne() { // painike: avaa tulostaulun
   const loppu = '<small class="avaa">Tulokset ›</small>'; H.best = paras('kpl_kakkajahti') || 0;
   if (H.st === 'on') { $('score').innerHTML = `Kakat <b class="kello">${H.n} kpl</b><small>Oma ennätys ${H.best}</small>${loppu}`; return; }
@@ -31,7 +31,7 @@ function choose(i) {
   if (G.item) G.item.root.parent = dogs[i].mouth;
   gadget.root.parent = dogs[i].rig; gadget.root.position.set(0, 1.42, -0.12);
 }
-function swapDog(i) { if (G.mode !== 'play' || i === G.dog || (typeof MP !== 'undefined' && MP.on)) return; for (let k = 0; k < 8; k++) puff(G.x, G.z, 1, 3); choose(i); say(`${DOGS[i].name}: ${DOGS[i].info.split('. ')[1].toLowerCase()}`); }
+function swapDog(i) { if (G.mode !== 'play' || i === G.dog) return; for (let k = 0; k < 8; k++) puff(G.x, G.z, 1, 3); choose(i); if (typeof MP !== 'undefined' && MP.on) lahetaOma(); say(`${DOGS[i].name}: ${DOGS[i].info.split('. ')[1].toLowerCase()}`); }
 const pickTwo = a => [...a].sort(() => Math.random() - 0.5).slice(0, 2);
 function start(i, mp) {
   Object.assign(G, {mode: 'play', x: mp && mp.x !== undefined ? mp.x : 0, z: mp && mp.z !== undefined ? mp.z : -17, y: 0, vy: 0, v: 0, time: 0, saved: 0, carry: null, cd: [0, 0, 0], arrowT: 0, bait: null, item: null, talk: null, air: false, hinted: false});
