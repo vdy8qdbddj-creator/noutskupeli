@@ -6,7 +6,8 @@ function buildDog(d) {
   const node = (x, y, z, par = rig) => { const t = new B.TransformNode('n', scene); t.parent = par; t.position.set(x, y, z); return t; };
   const put = (parts, par) => { const m = meld(parts, 0.028); m.parent = par; return m; };
   put([caps(0.43, 1.9, d.fur, [0, 0.98, 0], [Math.PI / 2, 0, 0]), ball(d.fur, [0, 0.98, 0.58], [0.98, 1.02, 0.95]), ball(d.fur, [0, 1, -0.55], [0.9, 0.9, 0.9]),
-    caps(0.31, 1.05, d.fur, [0, 1.3, 0.82], [0.65, 0, 0]), ring(0.68, 0.13, d.collar, [0, 1.36, 0.86], [0.65, 0, 0]), ball('#ffd84a', [0, 1.07, 1.12], [0.17, 0.2, 0.08])], rig);
+    caps(0.31, 1.05, d.fur, [0, 1.3, 0.82], [0.65, 0, 0]), ball('#ffd84a', [0, 1.07, 1.12], [0.17, 0.2, 0.08])], rig);
+  const panta = meld([ring(0.68, 0.13, d.collar, [0, 1.36, 0.86], [0.65, 0, 0])], 0.028); panta.parent = rig;
   const head = node(0, 1.68, 1.08), hs = pup ? 1.2 : 1; head.scaling.setAll(hs);
   const hp = [ball(d.fur, [0, 0, 0], [0.88, 0.8, 0.86], [0, 0, 0], 14), ball(d.muzzle, [0, -0.13, 0.46], [0.47, 0.36, 0.66]), ball(d.muzzle, [0, -0.26, 0.4], [0.36, 0.18, 0.5]), ball(dark, [0, -0.02, 0.77], [0.2, 0.14, 0.13])];
   for (const s of [-1, 1]) {
@@ -19,8 +20,47 @@ function buildDog(d) {
   const legs = [[0.27, 0.62], [-0.27, 0.62], [0.27, -0.62], [-0.27, -0.62]].map(([x, z]) => {
     const p = node(x, 0.86, z); put([caps(0.145, 0.86, d.fur, [0, -0.38, 0]), ball(d.brow || d.fur, [0, -0.77, 0.07], pup ? [0.38, 0.22, 0.46] : [0.32, 0.2, 0.42])], p); return p;
   });
-  return {root, rig, head, tail, tm, legs, mouth: node(0, -0.3, 0.72, head)};
+  const vartalo = rig.getChildMeshes().filter(m => m !== panta);
+  vartalo.forEach(tallennaVarit); tallennaVarit(panta);
+  const tahrat = [[0.2, 1.08, 0.18, 0.3], [-0.24, 0.94, -0.12, 0.26], [0.1, 1.24, 0.52, 0.22], [-0.1, 0.72, 0.38, 0.24], [0.26, 0.58, -0.42, 0.22], [-0.18, 1.16, 0.72, 0.18]].map(([x, y, z, s]) => {
+    const m = ball('#6b4423', [x, y, z], [s, s * 0.42, s * 0.78], [0.2, 0.4, 0.1], 6);
+    m.material = toonMat; m.parent = rig; m.setEnabled(false); m.renderOutline = true; m.outlineWidth = 0.018; m.outlineColor = INK; m.receiveShadows = false;
+    return m;
+  });
+  return {root, rig, head, tail, tm, legs, mouth: node(0, -0.3, 0.72, head), panta, vartalo, tahrat, pantaVari: d.collar, likaHex: '', likaT: 0, likaKesto: 9, likaLaji: ''};
 }
+function tallennaVarit(m) { const c = m.getVerticesData(B.VertexBuffer.ColorKind); m._alkuVarit = c ? Float32Array.from(c) : null; }
+function varitaMesh(m, hex) {
+  if (!m) return;
+  const c = B.Color3.FromHexString(hex), n = m.getTotalVertices(), col = new Float32Array(n * 4);
+  for (let i = 0; i < n; i++) col.set([c.r, c.g, c.b, 1], i * 4);
+  m.setVerticesData(B.VertexBuffer.ColorKind, col, true);
+}
+function sekoitaVarit(m, hex, k) {
+  const alku = m._alkuVarit; if (!alku) return;
+  if (k <= 0.01) { m.setVerticesData(B.VertexBuffer.ColorKind, alku, true); return; }
+  const c = B.Color3.FromHexString(hex), out = new Float32Array(alku.length);
+  for (let i = 0; i < alku.length; i += 4) {
+    out[i] = alku[i] + (c.r - alku[i]) * k; out[i + 1] = alku[i + 1] + (c.g - alku[i + 1]) * k; out[i + 2] = alku[i + 2] + (c.b - alku[i + 2]) * k; out[i + 3] = alku[i + 3];
+  }
+  m.setVerticesData(B.VertexBuffer.ColorKind, out, true);
+}
+function asetaPanta(D, hex) {
+  if (!D || !hex || D.pantaVari === hex) return;
+  D.pantaVari = hex; varitaMesh(D.panta, hex); tallennaVarit(D.panta);
+}
+function asetaLika(D, hex, k) {
+  if (!D) return;
+  const voima = Math.max(0, Math.min(1, k || 0));
+  for (const m of D.vartalo || []) sekoitaVarit(m, hex || '#6b4423', voima * (D.likaLaji === 'maali' ? 0.72 : 0.55));
+  for (const m of D.tahrat || []) {
+    const nayta = voima > 0.08 && !!hex;
+    m.setEnabled(nayta);
+    if (nayta) { varitaMesh(m, hex); m.visibility = Math.min(1, 0.35 + voima); }
+  }
+}
+function nollaaLika(D) { if (!D) return; D.likaHex = ''; D.likaT = 0; D.likaLaji = ''; asetaLika(D, '', 0); }
+function likaVoima(D) { return D && D.likaT > 0 ? Math.min(1, D.likaT / 2.2) : 0; }
 function buildDuck(drake) {
   const f = drake ? '#cfc8bd' : '#b98a5c', w = drake ? '#a39a8e' : '#94673f', h = drake ? '#1f9a63' : '#a97a4e';
   const p = [ball(f, [0, 0.34, -0.02], [0.52, 0.46, 0.86]), ball(drake ? '#7a4530' : '#a97a4e', [0, 0.38, 0.24], [0.45, 0.44, 0.42]), cyl(0.42, 0.2, 0.25, h, [0, 0.62, 0.3], [0.15, 0, 0]), ball(h, [0, 0.86, 0.34], [0.35, 0.35, 0.37]),

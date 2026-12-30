@@ -95,6 +95,21 @@
             "pyynto": {
               ".validate": "!newData.exists() || (newData.isString() && newData.val().matches(/^[a-z0-9]{0,16}$/))"
             },
+            "lika": {
+              ".validate": "!newData.exists() || (newData.isString() && newData.val().matches(/^$|^#[0-9a-fA-F]{6}$/))"
+            },
+            "likaT": {
+              ".validate": "!newData.exists() || (newData.isNumber() && newData.val() >= 0 && newData.val() <= 12)"
+            },
+            "likaLaji": {
+              ".validate": "!newData.exists() || (newData.isString() && newData.val().matches(/^$|^(muta|maali)$/))"
+            },
+            "viesti": {
+              ".validate": "!newData.exists() || (newData.isString() && newData.val().length <= 80)"
+            },
+            "viestiN": {
+              ".validate": "!newData.exists() || (newData.isNumber() && newData.val() >= 0 && newData.val() < 100000)"
+            },
             "avain": {
               ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9]{8,32}$/)"
             },

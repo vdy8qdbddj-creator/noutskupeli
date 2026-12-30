@@ -2,7 +2,19 @@
 // Pelit käyttävät samaa Firebase Realtime Databasea kuin tulostaulu, mutta eri polkua: /pelit/KOODI.
 // Pelaaja kirjoittaa vain oman solmunsa. Tavarat lukitaan polkuun otto, jotta kaksi koiraa ei saa samaa esinettä.
 const KOODIABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-const MP = {on: false, host: false, koodi: '', id: '', avain: '', liittyi: 0, tila: '', data: null, vieraat: [], otto: {}, pyynto: '', lukko: false, vie: false, lahetys: 0, maailmaT: 0, sykeT: 0, kuuntelu: null, valmis: false, aloitus: null, tulos: '', alkoi: 0, juhlittu: false, matkalla: 0, maailmoja: 0};
+const MP = {on: false, host: false, koodi: '', id: '', avain: '', liittyi: 0, tila: '', data: null, vieraat: [], otto: {}, pyynto: '', lukko: false, vie: false, lahetys: 0, maailmaT: 0, sykeT: 0, kuuntelu: null, valmis: false, aloitus: null, tulos: '', alkoi: 0, juhlittu: false, matkalla: 0, maailmoja: 0, viesti: '', viestiN: 0, chatT: 0, nahdyt: new Set()};
+const PANNAT = ['#3f8fe8', '#ef4136', '#ffb51f', '#41c9b0'];
+function pelaajaJarjestys() {
+  return Object.entries((MP.data && MP.data.pelaajat) || {}).filter(([, p]) => p && nimiOk(p.nimi)).sort((a, b) => (a[1].liittyi || 0) - (b[1].liittyi || 0) || a[0].localeCompare(b[0]));
+}
+function pantaVari(id) {
+  if (!MP.on) return DOGS[G.dog].collar;
+  const i = Math.max(0, pelaajaJarjestys().findIndex(([pid]) => pid === id));
+  return PANNAT[i % PANNAT.length];
+}
+function siistiViesti(t) {
+  return String(t || '').normalize('NFC').replace(/[^\p{L}\p{N} .,!?'’\-:]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 80);
+}
 const listaksi = x => !x ? [] : Array.isArray(x) ? x : Object.keys(x).sort((a, b) => a - b).map(k => x[k]);
 const pari = p => Array.isArray(p) ? p : p && typeof p === 'object' ? [p[0] ?? p.x, p[1] ?? p.z] : [0, 0];
 const palveluKanta = () => {
@@ -74,7 +86,8 @@ function piirraAula() {
   const rivit = Object.entries((MP.data && MP.data.pelaajat) || {}).filter(([, p]) => p && nimiOk(p.nimi)).sort((a, b) => (a[1].liittyi || 0) - (b[1].liittyi || 0));
   nollaa($('aulalista'), ...rivit.map(([id, p]) => {
     const e = tee('li', undefined, id === MP.id ? 'oma' : '');
-    e.append(tee('b', nimi(p.nimi)), tee('span', DOGS[p.koira | 0] ? DOGS[p.koira | 0].name : 'Koira'), tee('small', id === (MP.data.isanta || '') ? 'Isäntä' : 'Pelaaja'));
+    const panta = tee('i', undefined, 'panta'); panta.style.background = pantaVari(id);
+    e.append(panta, tee('b', nimi(p.nimi)), tee('span', DOGS[p.koira | 0] ? DOGS[p.koira | 0].name : 'Koira'), tee('small', id === (MP.data.isanta || '') ? 'Isäntä' : 'Pelaaja'));
     return e;
   }));
   $('aulaohje').textContent = MP.host ? 'Kerro kaverille huonekoodi. Mukaan voi tulla myös kesken pelin.' : 'Odota, että isäntä aloittaa pelin.';
@@ -101,7 +114,7 @@ function kuunteleHuone() {
     if (MP.data.tila === 'aula') { if (G.mode === 'play' || G.mode === 'win' || G.mode === 'tauko') { /* peli jatkuu */ } else naytaAula(); }
     if (MP.data.tila === 'peli' && !MP.valmis) kaynnistaYhteispeli();
     if (MP.data.maailma && !MP.host) sovellaMaailma(MP.data.maailma);
-    paivitaVieraat(); piirraAula();
+    paivitaVieraat(); piirraAula(); paivitaChatista(); if (typeof paivitaPanta === 'function') paivitaPanta();
   };
   es.addEventListener('put', e => { try { const d = JSON.parse(e.data); paivita(d.path, d.data, false); } catch (err) {} });
   es.addEventListener('patch', e => { try { const d = JSON.parse(e.data); paivita(d.path, d.data, true); } catch (err) {} });
@@ -109,7 +122,8 @@ function kuunteleHuone() {
   es.onerror = () => {};
 }
 function omaTila() {
-  return {avain: MP.avain, nimi: P.nimi, koira: G.dog, liittyi: MP.liittyi, syke: nyt(), x: +G.x.toFixed(2), z: +G.z.toFixed(2), y: +G.y.toFixed(2), h: +G.h.toFixed(3), v: +G.v.toFixed(2), ph: +G.ph.toFixed(2), air: !!G.air, squat: G.squat > 0, sniff: G.sniff > 0, zoom: G.zoom > 0, carry: G.carry ? (WORLD.kuu ? spaceDucks.indexOf(G.carry) : ducks.indexOf(G.carry)) : -1, kuu: !!WORLD.kuu, item: G.item ? G.item.id : '', pyynto: MP.pyynto || ''};
+  const D = dogs[G.dog];
+  return {avain: MP.avain, nimi: P.nimi, koira: G.dog, liittyi: MP.liittyi, syke: nyt(), x: +G.x.toFixed(2), z: +G.z.toFixed(2), y: +G.y.toFixed(2), h: +G.h.toFixed(3), v: +G.v.toFixed(2), ph: +G.ph.toFixed(2), air: !!G.air, squat: G.squat > 0, sniff: G.sniff > 0, zoom: G.zoom > 0, carry: G.carry ? (WORLD.kuu ? spaceDucks.indexOf(G.carry) : ducks.indexOf(G.carry)) : -1, kuu: !!WORLD.kuu, item: G.item ? G.item.id : '', pyynto: MP.pyynto || '', lika: D && D.likaT > 0 ? D.likaHex : '', likaT: D ? +Math.max(0, D.likaT).toFixed(2) : 0, likaLaji: D && D.likaT > 0 ? D.likaLaji : '', viesti: MP.viesti || '', viestiN: MP.viestiN || 0};
 }
 async function lahetaOma(heti) {
   if (!MP.on) return;
@@ -138,15 +152,17 @@ function poistaVieras(v) { // saalis irti ennen kuin koirat poistetaan
 function varmistaKaveri(id, p) {
   let v = MP.vieraat.find(q => q.id === id);
   if (!v) {
-    const nimilappu = tee('span', nimi(p.nimi), 'nimilappu'); $('nimilaput').append(nimilappu);
+    const nimilappu = tee('span', undefined, 'nimilappu'); $('nimilaput').append(nimilappu);
     v = {id, koira: null, koirat: [], koiraMalli: -1, nimilappu, buf: [], x: 0, z: -17, y: 0, h: 0, v: 0, ph: 0, elossa: true};
     MP.vieraat.push(v);
     if (MP.valmis && nyt() - MP.alkoi > 3000) say(`${nimi(p.nimi)} liittyi peliin!`, 3);
   }
   vaihdaVieraanKoira(v, DOGS[p.koira | 0] ? p.koira | 0 : 0);
   v.nimi = p.nimi; v.koiraI = p.koira | 0; v.elossa = tuore(p.syke, 14000);
-  v.nimilappu.textContent = nimi(p.nimi);
-    v.buf.push({t: nyt(), x: p.x || 0, z: p.z || -17, y: p.y || 0, h: p.h || 0, v: p.v || 0, ph: p.ph || 0, air: !!p.air, squat: !!p.squat, sniff: !!p.sniff, zoom: !!p.zoom, carry: p.carry ?? -1, kuu: !!p.kuu, item: p.item || ''});
+  asetaPanta(v.koira, pantaVari(id));
+  v.nimilappu.replaceChildren(tee('i', undefined, 'panta'), document.createTextNode(nimi(p.nimi)));
+  v.nimilappu.querySelector('.panta').style.background = pantaVari(id);
+    v.buf.push({t: nyt(), x: p.x || 0, z: p.z || -17, y: p.y || 0, h: p.h || 0, v: p.v || 0, ph: p.ph || 0, air: !!p.air, squat: !!p.squat, sniff: !!p.sniff, zoom: !!p.zoom, carry: p.carry ?? -1, kuu: !!p.kuu, item: p.item || '', lika: /^#[0-9a-fA-F]{6}$/.test(p.lika || '') ? p.lika : '', likaT: Math.max(0, Math.min(12, +p.likaT || 0)), likaLaji: p.likaLaji === 'maali' ? 'maali' : p.likaLaji === 'muta' ? 'muta' : ''});
   if (v.buf.length > 8) v.buf.shift();
   return v;
 }
@@ -179,6 +195,8 @@ function piirraVieraat(dt) {
     else { L[0].rotation.x = L[3].rotation.x = sn * 0.7 * amp; L[1].rotation.x = L[2].rotation.x = -sn * 0.7 * amp; }
     D.rig.position.y = Math.abs(Math.cos(v.ph)) * 0.12 * amp - (s.squat ? 0.18 : 0); D.tail.rotation.y = Math.sin(G.t * 10) * 0.55;
     D.head.rotation.set(s.sniff ? 0.75 : 0, 0, 0);
+    D.likaHex = s.lika || ''; D.likaT = s.likaT || 0; D.likaLaji = s.likaLaji || ''; D.likaKesto = D.likaLaji === 'maali' ? 11 : 9;
+    asetaPanta(D, pantaVari(v.id)); asetaLika(D, D.likaHex, likaVoima(D));
     if (s.carry >= 0 && s.kuu && spaceDucks[s.carry]) { const d = spaceDucks[s.carry]; d.state = 'carry'; d.root.parent = D.mouth; d.root.position.set(0, -0.12, 0.06); d.root.rotation.set(0, Math.PI / 2, 0); d.root.scaling.setAll(1.15); d.root.setEnabled(true); }
     else if (s.carry >= 0 && ducks[s.carry]) { const d = ducks[s.carry]; d.state = 'carry'; d.root.parent = D.mouth; d.root.position.set(0, -0.12, 0.06); d.root.rotation.set(0, Math.PI / 2, 0); d.root.scaling.setAll(1.15); }
     if (s.item) { const task = TASKS.find(q => q.id === s.item); if (task) { task.root.parent = D.mouth; task.root.position.set(0, -0.1, 0.05); task.root.setEnabled(true); } }
@@ -400,6 +418,7 @@ function kaynnistaYhteispeli(kesken) {
   const oma = Math.max(0, ids.indexOf(MP.id));
   start(G.dog, {paikat: listaksi(MP.data.paikat).map(pari).slice(0, PAIKKOJA_MAX), x: (oma - (ids.length - 1) / 2) * 1.3, z: -17});
   $('dogs').hidden = false; $('poistu').hidden = false; $('poistu').textContent = `Huone ${MP.koodi} · Poistu`;
+  naytaChat(true); paivitaPanta(); if (!touch) $('keys').textContent = 'Nuolet tai WASD liikkuu · Shift juoksee · Väli hyppää · E taito · Q vekotin · 1–3 vaihtaa koiraa · T juttele';
   score(); const m = kesken && MP.data.maailma;
   if (m) { // kesken tullut: jo kotona olevat sorsat uivat valmiiksi, eikä muiden voittoa juhlita uudelleen
     if (m.s >= 6) MP.juhlittu = true;
@@ -416,7 +435,8 @@ async function poistuHuoneesta(hiljaa) {
   MP.on = false; MP.valmis = false; MP.data = null;
   const omat = Object.entries(MP.otto || {}).filter(([, kuka]) => kuka === id).map(([e]) => e);
   for (const v of MP.vieraat) poistaVieras(v);
-  MP.vieraat = []; $('nimilaput').replaceChildren(); $('dogs').hidden = false; $('poistu').hidden = true; piilotaAula(); $('liityikkuna').hidden = true;
+  MP.vieraat = []; MP.viesti = ''; MP.viestiN = 0; MP.nahdyt = new Set(); $('chatviestit')?.replaceChildren(); $('nimilaput').replaceChildren(); $('dogs').hidden = false; $('poistu').hidden = true; naytaChat(false); piilotaAula(); $('liityikkuna').hidden = true;
+  if ($('keys') && !touch) $('keys').textContent = 'Nuolet tai WASD liikkuu · Shift juoksee · Väli hyppää · E taito · Q vekotin · 1–3 vaihtaa koiraa';
   try {
     await Promise.resolve(MP.kesken).catch(() => {}); // myöhässä perille tuleva sijainti ei saa luoda pelaajaa uudelleen
     MP.koodi = koodi; for (const e of omat) await fbPut('/otto/' + e, ''); // kesken jäänyt saalis vapaaksi muille
@@ -457,3 +477,47 @@ $('aulakoirat').onclick = e => { const b = e.target.closest('button'); if (!b) r
 $('aulaaloita').onclick = () => aloitaHuone();
 $('aulapoistu').onclick = () => poistuHuoneesta();
 $('poistu').onclick = () => { $('poistu').blur(); poistuHuoneesta(); };
+function naytaChat(on) {
+  if (!$('chat')) return;
+  $('chat').hidden = !on;
+  if (!on) { $('chatlaatikko').hidden = true; $('chatteksti')?.blur(); }
+}
+function avaaChat() {
+  if (!MP.on || G.mode !== 'play') return;
+  $('chatlaatikko').hidden = false; $('chatnappi').setAttribute('aria-expanded', 'true');
+  for (const k in keys) keys[k] = false;
+  if (!touch) $('chatteksti').focus();
+}
+function suljeChat() {
+  if (!$('chatlaatikko')) return;
+  $('chatlaatikko').hidden = true; $('chatnappi').setAttribute('aria-expanded', 'false'); $('chatteksti').blur();
+}
+function lisaaChatRivi(id, n, teksti, pelaajaNimi, panta) {
+  const avain = id + ':' + n; if (MP.nahdyt.has(avain) || !teksti) return;
+  MP.nahdyt.add(avain);
+  const rivi = tee('li'), merkki = tee('i', undefined, 'panta'), nimiEl = tee('b', nimi(pelaajaNimi) || 'Pelaaja'), viestiEl = tee('span', teksti);
+  merkki.style.background = panta; rivi.append(merkki, nimiEl, viestiEl); $('chatviestit').append(rivi);
+  while ($('chatviestit').children.length > 30) $('chatviestit').firstChild.remove();
+  $('chatviestit').scrollTop = $('chatviestit').scrollHeight;
+}
+function paivitaChatista() {
+  if (!MP.on || !MP.data || !$('chatviestit')) return;
+  for (const [id, p] of Object.entries(MP.data.pelaajat || {})) {
+    if (!p || !p.viestiN) continue;
+    lisaaChatRivi(id, p.viestiN | 0, siistiViesti(p.viesti), p.nimi, pantaVari(id));
+  }
+}
+async function lahetaChat(teksti) {
+  if (!MP.on) return;
+  const viesti = siistiViesti(teksti); if (!viesti) return;
+  if (nyt() - MP.chatT < 700) return;
+  MP.chatT = nyt(); MP.viestiN = (MP.viestiN || 0) + 1; MP.viesti = viesti;
+  lisaaChatRivi(MP.id, MP.viestiN, viesti, P.nimi, pantaVari(MP.id));
+  $('chatteksti').value = '';
+  await lahetaOma(true);
+}
+$('chatnappi').onclick = () => { $('chatnappi').blur(); if ($('chatlaatikko').hidden) avaaChat(); else suljeChat(); };
+$('chatsulje').onclick = () => suljeChat();
+$('chatlomake').onsubmit = e => { e.preventDefault(); lahetaChat($('chatteksti').value); };
+$('chatteksti').addEventListener('keydown', e => { e.stopPropagation(); if (e.code === 'Escape') { e.preventDefault(); suljeChat(); } });
+addEventListener('keydown', e => { if (e.code === 'Escape' && $('chatlaatikko') && !$('chatlaatikko').hidden) suljeChat(); });

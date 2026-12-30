@@ -6,7 +6,7 @@
 <title>Noutskupeli</title>
 <meta name="description" content="Selaimessa pelattava 3D-seikkailupeli, jossa kolme labradorinnoutajaa etsii kuusi eksynyttä sinisorsaa kylästä, puistosta ja kaupungista ja kantaa ne takaisin Puistolammelle. Kylän vieressä on hevostalli, jonka maneesissa kerätään hevosenkakkoja tallinomistajaa pakoillen. Jokaisella koiralla on oma erikoistaito. Pelialueella seikkailee värikäs taikakissa, jonka voi napata vain Islen hepulilla. Kirkas sarjakuvamainen tyyli tummilla ääriviivoilla. Toimii puhelimella, tabletilla ja näppäimistöllä.">
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800&display=swap" rel="stylesheet">
-<link href="css/tyyli.css?v=9" rel="stylesheet">
+<link href="css/tyyli.css?v=10" rel="stylesheet">
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -31,6 +31,17 @@
   <div id="keys">Nuolet tai WASD liikkuu · Shift juoksee · Väli hyppää · E taito · Q vekotin · 1–3 vaihtaa koiraa</div>
   <div id="nimilaput"></div>
   <button id="poistu" hidden>Poistu huoneesta</button>
+  <div id="chat" hidden>
+    <button id="chatnappi" type="button" aria-expanded="false" aria-controls="chatlaatikko">Juttele</button>
+    <div id="chatlaatikko" hidden>
+      <div id="chatotsikko"><b>Huoneen juttelu</b><button id="chatsulje" type="button">Sulje</button></div>
+      <ol id="chatviestit" aria-live="polite"></ol>
+      <form id="chatlomake" autocomplete="off">
+        <input id="chatteksti" maxlength="80" autocomplete="off" spellcheck="false" enterkeyhint="send" placeholder="Kirjoita viesti…" aria-label="Viesti kavereille">
+        <button type="submit">Lähetä</button>
+      </form>
+    </div>
+  </div>
 </div>
 <div id="win" hidden><div><h2>Kaikki sorsat turvassa!</h2><p id="wintext"></p><button id="more">Jatka seikkailua</button><br><button id="wintulos">Tulokset</button><br><button id="again">Aloita alusta</button></div></div>
 
@@ -79,25 +90,26 @@
 if (!window.BABYLON || !BABYLON.CellMaterial) document.getElementById('load').textContent = 'Pelimoottorin lataus ei onnistunut. Tarkista verkkoyhteys ja avaa sivu uudelleen.';
 </script>
 <!-- Järjestyksellä on väliä: tiedostot käyttävät edellisissä määriteltyjä asioita. -->
-<script src="js/01-asetukset.js?v=9"></script>
-<script src="js/02-nayttamo.js?v=9"></script>
-<script src="js/alueet/pohja.js?v=9"></script>
-<script src="js/alueet/kyla.js?v=9"></script>
-<script src="js/alueet/kaupunki.js?v=9"></script>
-<script src="js/alueet/puisto.js?v=9"></script>
-<script src="js/alueet/talli.js?v=9"></script>
-<script src="js/alueet/kasvit.js?v=9"></script>
-<script src="js/alueet/kuu.js?v=9"></script>
-<script src="js/03-reitit.js?v=9"></script>
-<script src="js/04-hahmot.js?v=9"></script>
-<script src="js/05-kayttoliittyma.js?v=9"></script>
-<script src="js/tulostaulu.js?v=9"></script>
-<script src="js/06-ihmiset.js?v=9"></script>
-<script src="js/tehtavat/kakkajahti.js?v=9"></script>
-<script src="js/tehtavat/taikakissa.js?v=9"></script>
-<script src="js/tehtavat/sorsat.js?v=9"></script>
-<script src="js/tehtavat/avaruus.js?v=9"></script>
-<script src="js/moninpeli.js?v=9"></script>
-<script src="js/07-pelisilmukka.js?v=9"></script>
+<script src="js/01-asetukset.js?v=10"></script>
+<script src="js/02-nayttamo.js?v=10"></script>
+<script src="js/alueet/pohja.js?v=10"></script>
+<script src="js/alueet/kyla.js?v=10"></script>
+<script src="js/alueet/kaupunki.js?v=10"></script>
+<script src="js/alueet/puisto.js?v=10"></script>
+<script src="js/alueet/talli.js?v=10"></script>
+<script src="js/alueet/koristeet.js?v=10"></script>
+<script src="js/alueet/kasvit.js?v=10"></script>
+<script src="js/alueet/kuu.js?v=10"></script>
+<script src="js/03-reitit.js?v=10"></script>
+<script src="js/04-hahmot.js?v=10"></script>
+<script src="js/05-kayttoliittyma.js?v=10"></script>
+<script src="js/tulostaulu.js?v=10"></script>
+<script src="js/06-ihmiset.js?v=10"></script>
+<script src="js/tehtavat/kakkajahti.js?v=10"></script>
+<script src="js/tehtavat/taikakissa.js?v=10"></script>
+<script src="js/tehtavat/sorsat.js?v=10"></script>
+<script src="js/tehtavat/avaruus.js?v=10"></script>
+<script src="js/moninpeli.js?v=10"></script>
+<script src="js/07-pelisilmukka.js?v=10"></script>
 </body>
 </html>

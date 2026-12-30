@@ -9,7 +9,7 @@ Pelin voi avata tietokoneella kaksoisnapsauttamalla `index.html`-tiedostoa. Verk
 | Haluan muuttaa | Tiedosto |
 |---|---|
 | Koiria, ihmisiä, repliikkejä, noutotehtäviä, nopeuksia, ääniä | `js/01-asetukset.js` |
-| Kylää, kaupunkia, puistoa, tallia tai kuuta | `js/alueet/` |
+| Kylää, kaupunkia, puistoa, tallia, kuuta tai koristeita | `js/alueet/` |
 | Kakkajahtia, taikakissaa, sorsia tai avaruussorsia | `js/tehtavat/` |
 | Koirien ja muiden hahmojen ulkonäköä | `js/04-hahmot.js` |
 | Tuloslistoja | `LISTAT` tiedostossa `js/01-asetukset.js` |
@@ -33,7 +33,8 @@ Tiedostojen järjestys `index.html`:ssä on tärkeä.
 - Noutotehtävä saa ajanoton ja listan automaattisesti. Tehtävän `id` kirjoitetaan pienillä kirjaimilla a–z.
 - Muu tehtävä: lisää lista kohtaan `LISTAT`. Aikatehtävä kutsuu alussa `aloitaAika(id)` ja lopussa `tehtavaValmis(id)`. Kappaletehtävä kutsuu lopussa `tehtavaValmis(id, määrä)` ja näyttää määrän funktiossa `piirraTilanne`.
 - Yhteinen lista tarvitsee Firebase Realtime Databasen: osoite kohtaan `TULOSPALVELU` ja säännöt tiedostosta `firebase-saannot.json`.
-- Yhteispeli käyttää samaa tietokantaa, polkua `pelit`. Luo huone tai liity neljän merkin koodilla. Huoneeseen mahtuu neljä pelaajaa. Mukaan voi liittyä myös kesken pelin, ja koiraa voi vaihtaa pelin aikana. Huonekoodi näkyy pelissä Poistu-napissa. Säännöt ovat samassa tiedostossa.
+- Yhteispeli käyttää samaa tietokantaa, polkua `pelit`. Luo huone tai liity neljän merkin koodilla. Huoneeseen mahtuu neljä pelaajaa. Mukaan voi liittyä myös kesken pelin, ja koiraa voi vaihtaa pelin aikana. Huonekoodi näkyy pelissä Poistu-napissa. Jokaisella pelaajalla on eri värinen panta, ja huoneessa voi jutella Juttele-napista. Säännöt ovat samassa tiedostossa. Jos lisäät uusia kenttiä pelaajaan, päivitä säännöt Firebaseen.
+- Kentällä on mutalammikoita ja kaatunut maaliämpäri. Koira likaantuu tai värjäytyy hetkeksi, eikä se muuta tehtäviä.
 - Pelaaja kirjoittaa nimimerkin ennen peliä. Salasana vie tulokset yhteiselle listalle, ilman sitä ne jäävät laitteelle.
 - Salasana on vain Firebasen säännöissä (4–24 merkkiä, a–z ja 0–9). Älä kirjoita sitä tähän repoon.
 - Väärän nimimerkin tai tuloksen voi poistaa Firebasen Data-välilehdellä.

@@ -1,5 +1,5 @@
 /* ===== 6. PELITILA JA KÄYTTÖLIITTYMÄ ===== */
-const G = {mode: 'menu', dog: 0, x: 0, z: -17, y: 0, vy: 0, h: 0, v: 0, ph: 0, t: 0, time: 0, saved: 0, carry: null, cd: [0, 0, 0], sniff: 0, squat: 0, zoom: 0, arrowT: 0, arrowA: 0, bait: null, swap: 0, air: false, item: null, talk: null, ins: 0, hinted: false, jumpT: 0, landT: 0};
+const G = {mode: 'menu', dog: 0, x: 0, z: -17, y: 0, vy: 0, h: 0, v: 0, ph: 0, t: 0, time: 0, saved: 0, carry: null, cd: [0, 0, 0], sniff: 0, squat: 0, zoom: 0, arrowT: 0, arrowA: 0, bait: null, swap: 0, air: false, item: null, talk: null, ins: 0, hinted: false, jumpT: 0, landT: 0, koriste: ''};
 const face = d => `<svg viewBox="0 0 40 38" aria-hidden="true"><g stroke="#2b1d14" stroke-width="2"><ellipse cx="20" cy="18" rx="13" ry="13" fill="${d.fur}"/><ellipse cx="7" cy="19" rx="5" ry="10" fill="${d.fur}"/><ellipse cx="33" cy="19" rx="5" ry="10" fill="${d.fur}"/><ellipse cx="20" cy="25" rx="8" ry="7" fill="${d.muzzle}"/></g><ellipse cx="20" cy="22" rx="3.4" ry="2.4" fill="#17141c"/><g fill="#fff"><circle cx="14.5" cy="15" r="2.6"/><circle cx="25.5" cy="15" r="2.6"/></g><circle cx="14.8" cy="15.3" r="1.5"/><circle cx="25.2" cy="15.3" r="1.5"/><rect x="11" y="33" width="18" height="4" rx="2" fill="${d.collar}"/></svg>`;
 $('pick').innerHTML = DOGS.map((d, i) => `<button data-i="${i}"><b>${d.name}</b>${d.info}</button>`).join('');
 $('dogs').innerHTML = DOGS.map((d, i) => `<button data-i="${i}" aria-label="Vaihda koiraksi ${d.name}">${face(d)}${d.name}</button>`).join('');
@@ -22,6 +22,14 @@ function piirraTilanne() { // painike: avaa tulostaulun
 }
 const V = p => p.x === undefined ? 0 : Math.hypot(p.x - G.x, p.z - G.z);
 function talk(p, text) { G.talk = {p, t: Math.max(3.2, text.length * 0.075)}; p.talk = G.talk.t; $('talk').innerHTML = `<b>${p.c.name}</b>${text}`; }
+function omaPanta() {
+  if (typeof MP !== 'undefined' && MP.on) return pantaVari(MP.id);
+  return DOGS[G.dog].collar;
+}
+function paivitaPanta() {
+  const hex = omaPanta();
+  dogs.forEach(d => asetaPanta(d, typeof MP !== 'undefined' && MP.on ? hex : DOGS[dogs.indexOf(d)].collar));
+}
 function choose(i) {
   G.dog = i; dogs.forEach((d, k) => d.root.setEnabled(G.mode === 'menu' || k === i));
   $('skill').textContent = DOGS[i].skill;
@@ -30,6 +38,7 @@ function choose(i) {
   if (G.carry) G.carry.root.parent = dogs[i].mouth;
   if (G.item) G.item.root.parent = dogs[i].mouth;
   gadget.root.parent = dogs[i].rig; gadget.root.position.set(0, 1.42, -0.12);
+  paivitaPanta(); asetaLika(dogs[i], dogs[i].likaHex, likaVoima(dogs[i]));
 }
 function swapDog(i) { if (G.mode !== 'play' || i === G.dog) return; for (let k = 0; k < 8; k++) puff(G.x, G.z, 1, 3); choose(i); if (typeof MP !== 'undefined' && MP.on) lahetaOma(); say(`${DOGS[i].name}: ${DOGS[i].info.split('. ')[1].toLowerCase()}`); }
 const pickTwo = a => [...a].sort(() => Math.random() - 0.5).slice(0, 2);
@@ -39,14 +48,15 @@ function start(i, mp) {
   ajot.clear();
   Object.assign(H, {st: 'idle', n: 0, t: 0, mag: 0, wait: 0, told: false, sweep: 0}); clearCakes(); Object.assign(owner, {x: owner.c.path[0][0], z: owner.c.path[0][1], to: null, busy: 0});
   Object.assign(cat, {n: 0, seen: false, gone: 0, run: false, told: 0}); placeCat(20, 34); setGadget(false); wings.forEach(w => w.setEnabled(false));
-  G.h = 0; poop.setEnabled(false); score();
+  G.h = 0; G.koriste = ''; poop.setEnabled(false); dogs.forEach(nollaaLika); score();
   const paikat = mp && mp.paikat ? mp.paikat : Object.values(LEVEL.spots).flatMap(pickTwo);
   [...(Array.isArray(paikat) ? paikat : Object.values(paikat))].forEach((p, k) => { const x = Array.isArray(p) ? p[0] : (p[0] ?? p.x), z = Array.isArray(p) ? p[1] : (p[1] ?? p.z); const d = ducks[k]; if (!d) return; d.root.parent = null; d.root.rotation.set(0, 0, 0); d.root.scaling.setAll(DUCK_SCALE); d.root.setEnabled(true); Object.assign(d, {state: 'lost', x, z, hx: x, hz: z, tx: x, tz: z, wait: Math.random() * 3}); });
   $('menu').hidden = true; $('win').hidden = true; $('hud').hidden = false; if ($('aula')) $('aula').hidden = true;
   choose(i); say(mp ? 'Yhteispeli alkoi! Auttakaa toisianne.' : 'Etsi sorsia, juttele ihmisille ja käy tallilla. Maneesin takana on portaali kuuhun!', 5);
 }
 function menu() {
-  G.mode = 'menu'; dogs.forEach((d, i) => { d.root.setEnabled(true); d.root.position.set((i - 1) * 1.02, 0, i === 1 ? -17.26 : -17); d.root.rotation.y = Math.PI + (i - 1) * 0.2; d.rig.position.y = 0; }); setGadget(false); wings.forEach(w => w.setEnabled(false));
+  G.mode = 'menu'; dogs.forEach((d, i) => { d.root.setEnabled(true); d.root.position.set((i - 1) * 1.02, 0, i === 1 ? -17.26 : -17); d.root.rotation.y = Math.PI + (i - 1) * 0.2; d.rig.position.y = 0; nollaaLika(d); asetaPanta(d, DOGS[i].collar); }); setGadget(false); wings.forEach(w => w.setEnabled(false));
+  if (typeof naytaChat === 'function') naytaChat(false);
   if (typeof paivitaPalkinnot === 'function') paivitaPalkinnot();
   ducks.forEach((d, i) => { d.state = 'swim'; d.t = i * 1.05; });
   if (typeof MP !== 'undefined') for (const v of MP.vieraat || []) v.koira.root.setEnabled(false);
@@ -82,16 +92,18 @@ $('again').onclick = () => { $('win').hidden = true; if (typeof MP !== 'undefine
 
 // Ohjaus
 const keys = {}, joyIn = {x: 0, y: 0}; let wantJump = false;
+const kirjoittaa = e => { const t = e.target; return t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable); };
 addEventListener('keydown', e => {
-  if (G.mode !== 'play' || e.ctrlKey || e.metaKey) return;
+  if (kirjoittaa(e) || G.mode !== 'play' || e.ctrlKey || e.metaKey) return;
   if (/^(Arrow|Space)/.test(e.code)) e.preventDefault();
   keys[e.code] = true; if (e.repeat) return;
   if (e.code === 'Space') wantJump = true;
   if (e.code === 'KeyE') skill();
   if (e.code === 'KeyQ') useGadget();
+  if (e.code === 'KeyT' && typeof MP !== 'undefined' && MP.on && typeof avaaChat === 'function') avaaChat();
   if (/^Digit[123]$/.test(e.code)) swapDog(+e.code[5] - 1);
 });
-addEventListener('keyup', e => { keys[e.code] = false; });
+addEventListener('keyup', e => { if (!kirjoittaa(e)) keys[e.code] = false; });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 const joy = $('joy'), knob = $('knob'); let joyId = null;
 function joyMove(e) {
