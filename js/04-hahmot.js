@@ -22,11 +22,18 @@ function buildDog(d) {
   });
   const vartalo = rig.getChildMeshes().filter(m => m !== panta);
   vartalo.forEach(tallennaVarit); tallennaVarit(panta);
-  const tahrat = [[0.2, 1.08, 0.18, 0.3], [-0.24, 0.94, -0.12, 0.26], [0.1, 1.24, 0.52, 0.22], [-0.1, 0.72, 0.38, 0.24], [0.26, 0.58, -0.42, 0.22], [-0.18, 1.16, 0.72, 0.18]].map(([x, y, z, s]) => {
-    const m = ball('#6b4423', [x, y, z], [s, s * 0.42, s * 0.78], [0.2, 0.4, 0.1], 6);
-    m.material = toonMat; m.parent = rig; m.setEnabled(false); m.renderOutline = true; m.outlineWidth = 0.018; m.outlineColor = INK; m.receiveShadows = false;
-    return m;
-  });
+  const tahrat = [];
+  const lisaaTahra = (par, x, y, z, s, kallistus) => {
+    const m = meld([
+      ball('#6b4423', [0, 0, 0], [s, s * 0.34, s * 0.82], kallistus, 6),
+      ball('#6b4423', [s * 0.38, s * 0.04, s * 0.12], [s * 0.52, s * 0.24, s * 0.46], [0.4, 0.7, 0.2], 5),
+      ball('#6b4423', [-s * 0.3, -s * 0.02, -s * 0.16], [s * 0.4, s * 0.2, s * 0.38], [0.1, 1.1, 0.3], 5)
+    ], 0.014, false);
+    m.parent = par; m.position.set(x, y, z); m.setEnabled(false); m.receiveShadows = false; tahrat.push(m);
+  };
+  [[0.22, 1.08, 0.2, 0.28], [-0.26, 0.96, -0.1, 0.24], [0.08, 1.22, 0.5, 0.2], [-0.12, 0.78, 0.4, 0.22], [0.28, 0.7, -0.38, 0.2], [-0.2, 1.02, -0.48, 0.22], [0.04, 1.18, -0.08, 0.18]].forEach(([x, y, z, s], i) => lisaaTahra(rig, x, y, z, s, [0.2, i * 0.5, 0.15]));
+  [[0.16, 0.1, 0.3, 0.16], [-0.18, 0.02, 0.26, 0.14], [0.02, 0.18, 0.12, 0.13]].forEach(([x, y, z, s], i) => lisaaTahra(head, x, y, z, s, [0.3, i, 0.2]));
+  legs.forEach((p, i) => lisaaTahra(p, 0.02 * (i % 2 ? -1 : 1), -0.34, 0.1, 0.15, [0.2, i * 0.4, 0]));
   return {root, rig, head, tail, tm, legs, mouth: node(0, -0.3, 0.72, head), panta, vartalo, tahrat, pantaVari: d.collar, likaHex: '', likaT: 0, likaKesto: 9, likaLaji: ''};
 }
 function tallennaVarit(m) { const c = m.getVerticesData(B.VertexBuffer.ColorKind); m._alkuVarit = c ? Float32Array.from(c) : null; }
@@ -36,15 +43,7 @@ function varitaMesh(m, hex) {
   for (let i = 0; i < n; i++) col.set([c.r, c.g, c.b, 1], i * 4);
   m.setVerticesData(B.VertexBuffer.ColorKind, col, true);
 }
-function sekoitaVarit(m, hex, k) {
-  const alku = m._alkuVarit; if (!alku) return;
-  if (k <= 0.01) { m.setVerticesData(B.VertexBuffer.ColorKind, alku, true); return; }
-  const c = B.Color3.FromHexString(hex), out = new Float32Array(alku.length);
-  for (let i = 0; i < alku.length; i += 4) {
-    out[i] = alku[i] + (c.r - alku[i]) * k; out[i + 1] = alku[i + 1] + (c.g - alku[i + 1]) * k; out[i + 2] = alku[i + 2] + (c.b - alku[i + 2]) * k; out[i + 3] = alku[i + 3];
-  }
-  m.setVerticesData(B.VertexBuffer.ColorKind, out, true);
-}
+function palautaVarit(m) { if (m && m._alkuVarit) m.setVerticesData(B.VertexBuffer.ColorKind, m._alkuVarit, true); }
 function asetaPanta(D, hex) {
   if (!D || !hex || D.pantaVari === hex) return;
   D.pantaVari = hex; varitaMesh(D.panta, hex); tallennaVarit(D.panta);
@@ -52,12 +51,13 @@ function asetaPanta(D, hex) {
 function asetaLika(D, hex, k) {
   if (!D) return;
   const voima = Math.max(0, Math.min(1, k || 0));
-  for (const m of D.vartalo || []) sekoitaVarit(m, hex || '#6b4423', voima * (D.likaLaji === 'maali' ? 0.72 : 0.55));
-  for (const m of D.tahrat || []) {
-    const nayta = voima > 0.08 && !!hex;
+  for (const m of D.vartalo || []) palautaVarit(m);
+  palautaVarit(D.panta);
+  (D.tahrat || []).forEach((m, i) => {
+    const nayta = voima > 0.06 && !!hex && (voima > 0.45 || i < Math.ceil((D.tahrat.length || 1) * (0.45 + voima)));
     m.setEnabled(nayta);
-    if (nayta) { varitaMesh(m, hex); m.visibility = Math.min(1, 0.35 + voima); }
-  }
+    if (nayta) { varitaMesh(m, hex); m.visibility = Math.min(1, 0.28 + voima); m.scaling.setAll(0.72 + voima * 0.28); }
+  });
 }
 function nollaaLika(D) { if (!D) return; D.likaHex = ''; D.likaT = 0; D.likaLaji = ''; asetaLika(D, '', 0); }
 function likaVoima(D) { return D && D.likaT > 0 ? Math.min(1, D.likaT / 2.2) : 0; }
@@ -172,3 +172,12 @@ const waves = [0, 1, 2].map(() => { const m = MB.CreateTorus('w', {diameter: 2, 
 const puffs = Array.from({length: 14}, () => { const m = MB.CreateSphere('p', {diameter: 0.7, segments: 6}, scene); m.material = glow('#fff6e0', 0.85); m.setEnabled(false); return {m, t: 0, vx: 0, vz: 0}; });
 let puffI = 0;
 function puff(x, z, y = 0.3, sp = 1.5) { const p = puffs[puffI++ % puffs.length], a = Math.random() * 6.28; p.t = 0.6; p.vx = Math.cos(a) * sp; p.vz = Math.sin(a) * sp; p.m.position.set(x, y, z); p.m.setEnabled(true); }
+const roiskeet = Array.from({length: 20}, () => { const m = MB.CreateSphere('roiske', {diameter: 0.2, segments: 5}, scene); m.material = toonMat; m.setEnabled(false); m.receiveShadows = false; return {m, t: 0, vx: 0, vy: 0, vz: 0}; });
+let roiskeI = 0;
+function roiskuta(x, z, hex, n = 7, y = 0.28) {
+  for (let i = 0; i < n; i++) {
+    const p = roiskeet[roiskeI++ % roiskeet.length], a = Math.random() * 6.28, sp = 1.4 + Math.random() * 2.2;
+    p.t = 0.45 + Math.random() * 0.25; p.vx = Math.cos(a) * sp; p.vz = Math.sin(a) * sp; p.vy = 1.6 + Math.random() * 2.2;
+    varitaMesh(p.m, hex); p.m.position.set(x, y, z); p.m.scaling.setAll(0.7 + Math.random() * 0.7); p.m.setEnabled(true);
+  }
+}

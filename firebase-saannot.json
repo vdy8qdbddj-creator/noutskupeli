@@ -43,6 +43,16 @@
           ".write": "$koodi.matches(/^[A-HJ-NP-Z2-9]{4}$/)",
           ".validate": "newData.hasChildren()"
         },
+        "maali": {
+          ".write": "$koodi.matches(/^[A-HJ-NP-Z2-9]{4}$/)",
+          ".validate": "!newData.exists() || (newData.hasChildren() && newData.child('kaatunut').isBoolean() && newData.child('aika').isNumber() && newData.child('aika').val() >= 0)",
+          "kaatunut": {
+            ".validate": "newData.isBoolean()"
+          },
+          "aika": {
+            ".validate": "newData.isNumber() && newData.val() >= 0"
+          }
+        },
         "otto": {
           "$esine": {
             ".write": "$koodi.matches(/^[A-HJ-NP-Z2-9]{4}$/) && $esine.matches(/^[a-z0-9]{1,16}$/)",
@@ -96,13 +106,13 @@
               ".validate": "!newData.exists() || (newData.isString() && newData.val().matches(/^[a-z0-9]{0,16}$/))"
             },
             "lika": {
-              ".validate": "!newData.exists() || (newData.isString() && newData.val().matches(/^$|^#[0-9a-fA-F]{6}$/))"
+              ".validate": "!newData.exists() || (newData.isString() && newData.val().matches(/^(#[0-9a-fA-F]{6})?$/))"
             },
             "likaT": {
               ".validate": "!newData.exists() || (newData.isNumber() && newData.val() >= 0 && newData.val() <= 12)"
             },
             "likaLaji": {
-              ".validate": "!newData.exists() || (newData.isString() && newData.val().matches(/^$|^(muta|maali)$/))"
+              ".validate": "!newData.exists() || (newData.isString() && newData.val().matches(/^(muta|maali)?$/))"
             },
             "viesti": {
               ".validate": "!newData.exists() || (newData.isString() && newData.val().length <= 80)"

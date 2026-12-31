@@ -34,7 +34,7 @@ Tiedostojen järjestys `index.html`:ssä on tärkeä.
 - Muu tehtävä: lisää lista kohtaan `LISTAT`. Aikatehtävä kutsuu alussa `aloitaAika(id)` ja lopussa `tehtavaValmis(id)`. Kappaletehtävä kutsuu lopussa `tehtavaValmis(id, määrä)` ja näyttää määrän funktiossa `piirraTilanne`.
 - Yhteinen lista tarvitsee Firebase Realtime Databasen: osoite kohtaan `TULOSPALVELU` ja säännöt tiedostosta `firebase-saannot.json`.
 - Yhteispeli käyttää samaa tietokantaa, polkua `pelit`. Luo huone tai liity neljän merkin koodilla. Huoneeseen mahtuu neljä pelaajaa. Mukaan voi liittyä myös kesken pelin, ja koiraa voi vaihtaa pelin aikana. Huonekoodi näkyy pelissä Poistu-napissa. Jokaisella pelaajalla on eri värinen panta, ja huoneessa voi jutella Juttele-napista. Säännöt ovat samassa tiedostossa. Jos lisäät uusia kenttiä pelaajaan, päivitä säännöt Firebaseen.
-- Kentällä on mutalammikoita ja kaatunut maaliämpäri. Koira likaantuu tai värjäytyy hetkeksi, eikä se muuta tehtäviä.
+- Kentällä on mutalammikoita ja pystyssä oleva maaliämpäri. Muta ja maali jättävät turkkiin roiskeita, jotka häviävät hetken päästä. Ämpäri kaatuu, kun koira osuu siihen, ja nousee myöhemmin takaisin pystyyn. Koristeet eivät muuta tehtäviä.
 - Pelaaja kirjoittaa nimimerkin ennen peliä. Salasana vie tulokset yhteiselle listalle, ilman sitä ne jäävät laitteelle.
 - Salasana on vain Firebasen säännöissä (4–24 merkkiä, a–z ja 0–9). Älä kirjoita sitä tähän repoon.
 - Väärän nimimerkin tai tuloksen voi poistaa Firebasen Data-välilehdellä.

@@ -48,14 +48,14 @@ function start(i, mp) {
   ajot.clear();
   Object.assign(H, {st: 'idle', n: 0, t: 0, mag: 0, wait: 0, told: false, sweep: 0}); clearCakes(); Object.assign(owner, {x: owner.c.path[0][0], z: owner.c.path[0][1], to: null, busy: 0});
   Object.assign(cat, {n: 0, seen: false, gone: 0, run: false, told: 0}); placeCat(20, 34); setGadget(false); wings.forEach(w => w.setEnabled(false));
-  G.h = 0; G.koriste = ''; poop.setEnabled(false); dogs.forEach(nollaaLika); score();
+  G.h = 0; G.koriste = ''; poop.setEnabled(false); dogs.forEach(nollaaLika); if (typeof nollaaMaali === 'function') nollaaMaali(); if (typeof MP !== 'undefined' && MP.on && MP.data && MP.data.maali && typeof sovellaMaaliVerkosta === 'function') sovellaMaaliVerkosta(MP.data.maali); score();
   const paikat = mp && mp.paikat ? mp.paikat : Object.values(LEVEL.spots).flatMap(pickTwo);
   [...(Array.isArray(paikat) ? paikat : Object.values(paikat))].forEach((p, k) => { const x = Array.isArray(p) ? p[0] : (p[0] ?? p.x), z = Array.isArray(p) ? p[1] : (p[1] ?? p.z); const d = ducks[k]; if (!d) return; d.root.parent = null; d.root.rotation.set(0, 0, 0); d.root.scaling.setAll(DUCK_SCALE); d.root.setEnabled(true); Object.assign(d, {state: 'lost', x, z, hx: x, hz: z, tx: x, tz: z, wait: Math.random() * 3}); });
   $('menu').hidden = true; $('win').hidden = true; $('hud').hidden = false; if ($('aula')) $('aula').hidden = true;
   choose(i); say(mp ? 'Yhteispeli alkoi! Auttakaa toisianne.' : 'Etsi sorsia, juttele ihmisille ja käy tallilla. Maneesin takana on portaali kuuhun!', 5);
 }
 function menu() {
-  G.mode = 'menu'; dogs.forEach((d, i) => { d.root.setEnabled(true); d.root.position.set((i - 1) * 1.02, 0, i === 1 ? -17.26 : -17); d.root.rotation.y = Math.PI + (i - 1) * 0.2; d.rig.position.y = 0; nollaaLika(d); asetaPanta(d, DOGS[i].collar); }); setGadget(false); wings.forEach(w => w.setEnabled(false));
+  G.mode = 'menu'; dogs.forEach((d, i) => { d.root.setEnabled(true); d.root.position.set((i - 1) * 1.02, 0, i === 1 ? -17.26 : -17); d.root.rotation.y = Math.PI + (i - 1) * 0.2; d.rig.position.y = 0; nollaaLika(d); asetaPanta(d, DOGS[i].collar); }); if (typeof nollaaMaali === 'function') nollaaMaali(); setGadget(false); wings.forEach(w => w.setEnabled(false));
   if (typeof naytaChat === 'function') naytaChat(false);
   if (typeof paivitaPalkinnot === 'function') paivitaPalkinnot();
   ducks.forEach((d, i) => { d.state = 'swim'; d.t = i * 1.05; });

@@ -114,6 +114,7 @@ function kuunteleHuone() {
     if (MP.data.tila === 'aula') { if (G.mode === 'play' || G.mode === 'win' || G.mode === 'tauko') { /* peli jatkuu */ } else naytaAula(); }
     if (MP.data.tila === 'peli' && !MP.valmis) kaynnistaYhteispeli();
     if (MP.data.maailma && !MP.host) sovellaMaailma(MP.data.maailma);
+    if (typeof sovellaMaaliVerkosta === 'function') sovellaMaaliVerkosta(MP.data.maali);
     paivitaVieraat(); piirraAula(); paivitaChatista(); if (typeof paivitaPanta === 'function') paivitaPanta();
   };
   es.addEventListener('put', e => { try { const d = JSON.parse(e.data); paivita(d.path, d.data, false); } catch (err) {} });
@@ -221,7 +222,8 @@ function kokoaMaailma() {
     c: {x: cat.x, z: cat.z, n: cat.n, seen: cat.seen, gone: cat.gone, run: cat.run, ang: cat.ang},
     g: gadget.on, ajat: Object.fromEntries(ajot), voitettu: G.mode === 'win' || G.saved >= 6,
     a: spaceDucks.map(d => [d.state, +d.x.toFixed(2), +d.y.toFixed(2), +d.z.toFixed(2), +(d.ang || 0).toFixed(2), +d.t.toFixed(2)]),
-    as: WORLD.saved
+    as: WORLD.saved,
+    maali: typeof MAALI !== 'undefined' ? {kaatunut: !!MAALI.kaatunut, aika: MAALI.kaatunut ? MAALI.aika || 0 : 0} : {kaatunut: false, aika: 0}
   };
 }
 function sovellaMaailma(m) {
@@ -248,6 +250,7 @@ function sovellaMaailma(m) {
     else if (st === 'carry' && G.carry !== d) d.state = 'carry';
   });
   if (m.as >= 8 && G.mode === 'play' && WORLD.kuu && !WORLD.palkittu) avaruusValmis();
+  if (m.maali && typeof sovellaMaaliVerkosta === 'function') sovellaMaaliVerkosta(m.maali);
   score();
 }
 async function yritaOtto(esine) {
@@ -521,3 +524,13 @@ $('chatsulje').onclick = () => suljeChat();
 $('chatlomake').onsubmit = e => { e.preventDefault(); lahetaChat($('chatteksti').value); };
 $('chatteksti').addEventListener('keydown', e => { e.stopPropagation(); if (e.code === 'Escape') { e.preventDefault(); suljeChat(); } });
 addEventListener('keydown', e => { if (e.code === 'Escape' && $('chatlaatikko') && !$('chatlaatikko').hidden) suljeChat(); });
+function sovellaMaaliVerkosta(m) {
+  if (typeof MAALI === 'undefined') return;
+  if (MAALI.oma && MAALI.kaatunut && Date.now() - MAALI.aika < 2500 && (!m || !m.kaatunut)) return;
+  if (m && m.kaatunut && m.aika && Date.now() - m.aika < MAALI.kesto * 1000) asetaMaali(true, +m.aika, false);
+  else if (m && !m.kaatunut && !MAALI.oma) asetaMaali(false, 0, false);
+}
+async function lahetaMaali() {
+  if (!MP.on || typeof MAALI === 'undefined') return;
+  try { await fbPut('/maali', {kaatunut: !!MAALI.kaatunut, aika: MAALI.kaatunut ? MAALI.aika || 0 : 0}); } catch (e) {}
+}
