@@ -25,15 +25,15 @@ function buildDog(d) {
   const tahrat = [];
   const lisaaTahra = (par, x, y, z, s, kallistus) => {
     const m = meld([
-      ball('#6b4423', [0, 0, 0], [s, s * 0.34, s * 0.82], kallistus, 6),
-      ball('#6b4423', [s * 0.38, s * 0.04, s * 0.12], [s * 0.52, s * 0.24, s * 0.46], [0.4, 0.7, 0.2], 5),
-      ball('#6b4423', [-s * 0.3, -s * 0.02, -s * 0.16], [s * 0.4, s * 0.2, s * 0.38], [0.1, 1.1, 0.3], 5)
-    ], 0.014, false);
+      ball('#8a5a34', [0, 0, 0], [s, s * 0.46, s * 0.9], kallistus, 6),
+      ball('#8a5a34', [s * 0.42, s * 0.06, s * 0.14], [s * 0.58, s * 0.32, s * 0.52], [0.4, 0.7, 0.2], 5),
+      ball('#8a5a34', [-s * 0.34, -s * 0.02, -s * 0.18], [s * 0.46, s * 0.28, s * 0.42], [0.1, 1.1, 0.3], 5)
+    ], 0.018, false);
     m.parent = par; m.position.set(x, y, z); m.setEnabled(false); m.receiveShadows = false; tahrat.push(m);
   };
-  [[0.22, 1.08, 0.2, 0.28], [-0.26, 0.96, -0.1, 0.24], [0.08, 1.22, 0.5, 0.2], [-0.12, 0.78, 0.4, 0.22], [0.28, 0.7, -0.38, 0.2], [-0.2, 1.02, -0.48, 0.22], [0.04, 1.18, -0.08, 0.18]].forEach(([x, y, z, s], i) => lisaaTahra(rig, x, y, z, s, [0.2, i * 0.5, 0.15]));
-  [[0.16, 0.1, 0.3, 0.16], [-0.18, 0.02, 0.26, 0.14], [0.02, 0.18, 0.12, 0.13]].forEach(([x, y, z, s], i) => lisaaTahra(head, x, y, z, s, [0.3, i, 0.2]));
-  legs.forEach((p, i) => lisaaTahra(p, 0.02 * (i % 2 ? -1 : 1), -0.34, 0.1, 0.15, [0.2, i * 0.4, 0]));
+  [[0.02, 1.48, 0.02, 0.34], [0.36, 1.3, -0.16, 0.32], [-0.38, 1.26, 0.14, 0.3], [0.24, 1.2, 0.5, 0.28], [-0.22, 1.14, -0.52, 0.3], [0.42, 1.04, 0.22, 0.26], [-0.42, 1.0, -0.2, 0.26], [0.1, 1.42, -0.4, 0.28]].forEach(([x, y, z, s], i) => lisaaTahra(rig, x, y, z, s, [0.15, i * 0.45, 0.2]));
+  [[0.44, 0.12, 0.04, 0.22], [-0.42, 0.06, 0.16, 0.2], [0.02, 0.4, -0.02, 0.2], [0.16, 0.2, 0.34, 0.16]].forEach(([x, y, z, s], i) => lisaaTahra(head, x, y, z, s, [0.25, i * 0.6, 0.15]));
+  legs.forEach((p, i) => lisaaTahra(p, 0.14 * (i % 2 ? -1 : 1), -0.32, 0.12, 0.2, [0.2, i * 0.4, 0]));
   return {root, rig, head, tail, tm, legs, mouth: node(0, -0.3, 0.72, head), panta, vartalo, tahrat, pantaVari: d.collar, likaHex: '', likaT: 0, likaKesto: 9, likaLaji: ''};
 }
 function tallennaVarit(m) { const c = m.getVerticesData(B.VertexBuffer.ColorKind); m._alkuVarit = c ? Float32Array.from(c) : null; }
@@ -56,7 +56,7 @@ function asetaLika(D, hex, k) {
   (D.tahrat || []).forEach((m, i) => {
     const nayta = voima > 0.06 && !!hex && (voima > 0.45 || i < Math.ceil((D.tahrat.length || 1) * (0.45 + voima)));
     m.setEnabled(nayta);
-    if (nayta) { varitaMesh(m, hex); m.visibility = Math.min(1, 0.28 + voima); m.scaling.setAll(0.72 + voima * 0.28); }
+    if (nayta) { varitaMesh(m, hex); m.visibility = Math.min(1, 0.4 + voima); m.scaling.setAll(0.82 + voima * 0.22); }
   });
 }
 function nollaaLika(D) { if (!D) return; D.likaHex = ''; D.likaT = 0; D.likaLaji = ''; asetaLika(D, '', 0); }

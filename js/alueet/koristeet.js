@@ -1,6 +1,6 @@
 /* ===== KORISTEET: mutalammikot ja maaliämpäri. Hauskoja yksityiskohtia, eivät vaikuta tehtäviin. ===== */
 const KORISTEET = [];
-const MUTA = '#6b4423';
+const MUTA = '#8a5a34';
 const MAALI = {x: -7.2, z: -23.2, hex: '#ff5fae', kaatunut: false, aika: 0, anim: 0, kesto: 25, oma: false, juuri: null, ampari: null, latakko: []};
 function mutalammikko(x, z, r = 1.75) {
   keepFree.push({x, z, w: r * 2 + 2.4, d: r * 2 + 2.4});
