@@ -62,12 +62,27 @@ button:focus-visible{outline:4px solid var(--water);outline-offset:2px}
 #menu #liity{background:#fff}
 #aulakoodi{margin:0;font-size:42px;letter-spacing:.18em;font-weight:800;text-align:center;background:#ffd84a;border:3px solid var(--ink);border-radius:16px;padding:8px}
 #aulalista{list-style:none;margin:0;padding:0}
-#aulalista li{display:grid;grid-template-columns:1fr auto auto;gap:8px;padding:6px 8px;border-radius:10px}
+#aulalista li{display:grid;grid-template-columns:auto 1fr auto auto;gap:8px;align-items:center;padding:6px 8px;border-radius:10px}
+.panta{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid var(--ink);flex:none}
 #aulalista li.oma{background:#ffd84a}
 #aulakoirat{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 #aulakoirat button[aria-pressed=true]{background:#7fd3ff}
 #nimilaput{position:absolute;inset:0;pointer-events:none}
-.nimilappu{position:absolute;left:0;top:0;background:#fffbf2;border:3px solid var(--ink);border-radius:12px;padding:1px 8px;font-size:13px;font-weight:800;white-space:nowrap}
+.nimilappu{position:absolute;left:0;top:0;display:flex;align-items:center;gap:5px;background:#fffbf2;border:3px solid var(--ink);border-radius:12px;padding:1px 8px;font-size:13px;font-weight:800;white-space:nowrap}
+.nimilappu .panta{width:14px;height:14px}
+#chat{position:absolute;left:14px;bottom:168px;pointer-events:auto;z-index:2;display:flex;flex-direction:column-reverse;align-items:flex-start;gap:8px}
+#chatnappi,#chatsulje,#chatlomake button{min-height:40px;padding:4px 14px;border:3px solid var(--ink);border-radius:999px;background:#ffd84a;font-weight:800}
+#chatlaatikko{display:flex;flex-direction:column;gap:6px;width:min(78vw,280px);background:var(--paper);border:3px solid var(--ink);border-radius:16px;padding:8px;box-shadow:0 3px 0 var(--ink)}
+#chatotsikko{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#chatsulje{min-height:32px;padding:2px 10px;background:#fff;font-size:13px}
+#chatviestit{list-style:none;margin:0;padding:0;max-height:140px;overflow:auto;display:flex;flex-direction:column;gap:4px}
+#chatviestit li{display:grid;grid-template-columns:auto auto 1fr;gap:5px;align-items:start;font-size:13px;line-height:1.25}
+#chatviestit b{color:#a8391d}
+#chatlomake{display:flex;gap:6px}
+#chatlomake input{flex:1;min-width:0;min-height:40px;padding:4px 8px;border:3px solid var(--ink);border-radius:12px;background:#fff;font:inherit;user-select:text;-webkit-user-select:text}
+#chatlomake button{background:var(--accent);border-radius:12px}
+@media(max-height:480px){#chat{bottom:118px}#chatviestit{max-height:88px}}
+@media(pointer:fine){#chat{bottom:52px}}
 #poistu{position:absolute;right:10px;top:80px;white-space:nowrap;font-size:14px;pointer-events:auto;min-height:40px;padding:4px 14px;border:3px solid var(--ink);border-radius:999px;background:#fffbf2;font-weight:800}
 #win #wintulos{background:#ffd84a;margin-top:10px}
 .ikkuna{position:fixed;inset:0;display:grid;place-items:center;padding:12px;background:#0b3a5a99}

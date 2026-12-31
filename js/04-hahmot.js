@@ -6,7 +6,8 @@ function buildDog(d) {
   const node = (x, y, z, par = rig) => { const t = new B.TransformNode('n', scene); t.parent = par; t.position.set(x, y, z); return t; };
   const put = (parts, par) => { const m = meld(parts, 0.028); m.parent = par; return m; };
   put([caps(0.43, 1.9, d.fur, [0, 0.98, 0], [Math.PI / 2, 0, 0]), ball(d.fur, [0, 0.98, 0.58], [0.98, 1.02, 0.95]), ball(d.fur, [0, 1, -0.55], [0.9, 0.9, 0.9]),
-    caps(0.31, 1.05, d.fur, [0, 1.3, 0.82], [0.65, 0, 0]), ring(0.68, 0.13, d.collar, [0, 1.36, 0.86], [0.65, 0, 0]), ball('#ffd84a', [0, 1.07, 1.12], [0.17, 0.2, 0.08])], rig);
+    caps(0.31, 1.05, d.fur, [0, 1.3, 0.82], [0.65, 0, 0]), ball('#ffd84a', [0, 1.07, 1.12], [0.17, 0.2, 0.08])], rig);
+  const panta = meld([ring(0.68, 0.13, d.collar, [0, 1.36, 0.86], [0.65, 0, 0])], 0.028); panta.parent = rig;
   const head = node(0, 1.68, 1.08), hs = pup ? 1.2 : 1; head.scaling.setAll(hs);
   const hp = [ball(d.fur, [0, 0, 0], [0.88, 0.8, 0.86], [0, 0, 0], 14), ball(d.muzzle, [0, -0.13, 0.46], [0.47, 0.36, 0.66]), ball(d.muzzle, [0, -0.26, 0.4], [0.36, 0.18, 0.5]), ball(dark, [0, -0.02, 0.77], [0.2, 0.14, 0.13])];
   for (const s of [-1, 1]) {
@@ -19,8 +20,47 @@ function buildDog(d) {
   const legs = [[0.27, 0.62], [-0.27, 0.62], [0.27, -0.62], [-0.27, -0.62]].map(([x, z]) => {
     const p = node(x, 0.86, z); put([caps(0.145, 0.86, d.fur, [0, -0.38, 0]), ball(d.brow || d.fur, [0, -0.77, 0.07], pup ? [0.38, 0.22, 0.46] : [0.32, 0.2, 0.42])], p); return p;
   });
-  return {root, rig, head, tail, tm, legs, mouth: node(0, -0.3, 0.72, head)};
+  const vartalo = rig.getChildMeshes().filter(m => m !== panta);
+  vartalo.forEach(tallennaVarit); tallennaVarit(panta);
+  const tahrat = [];
+  const lisaaTahra = (par, x, y, z, s, kallistus) => {
+    const m = meld([
+      ball('#8a5a34', [0, 0, 0], [s, s * 0.46, s * 0.9], kallistus, 6),
+      ball('#8a5a34', [s * 0.42, s * 0.06, s * 0.14], [s * 0.58, s * 0.32, s * 0.52], [0.4, 0.7, 0.2], 5),
+      ball('#8a5a34', [-s * 0.34, -s * 0.02, -s * 0.18], [s * 0.46, s * 0.28, s * 0.42], [0.1, 1.1, 0.3], 5)
+    ], 0.018, false);
+    m.parent = par; m.position.set(x, y, z); m.setEnabled(false); m.receiveShadows = false; tahrat.push(m);
+  };
+  [[0.02, 1.48, 0.02, 0.34], [0.36, 1.3, -0.16, 0.32], [-0.38, 1.26, 0.14, 0.3], [0.24, 1.2, 0.5, 0.28], [-0.22, 1.14, -0.52, 0.3], [0.42, 1.04, 0.22, 0.26], [-0.42, 1.0, -0.2, 0.26], [0.1, 1.42, -0.4, 0.28]].forEach(([x, y, z, s], i) => lisaaTahra(rig, x, y, z, s, [0.15, i * 0.45, 0.2]));
+  [[0.44, 0.12, 0.04, 0.22], [-0.42, 0.06, 0.16, 0.2], [0.02, 0.4, -0.02, 0.2], [0.16, 0.2, 0.34, 0.16]].forEach(([x, y, z, s], i) => lisaaTahra(head, x, y, z, s, [0.25, i * 0.6, 0.15]));
+  legs.forEach((p, i) => lisaaTahra(p, 0.14 * (i % 2 ? -1 : 1), -0.32, 0.12, 0.2, [0.2, i * 0.4, 0]));
+  return {root, rig, head, tail, tm, legs, mouth: node(0, -0.3, 0.72, head), panta, vartalo, tahrat, pantaVari: d.collar, likaHex: '', likaT: 0, likaKesto: 9, likaLaji: ''};
 }
+function tallennaVarit(m) { const c = m.getVerticesData(B.VertexBuffer.ColorKind); m._alkuVarit = c ? Float32Array.from(c) : null; }
+function varitaMesh(m, hex) {
+  if (!m) return;
+  const c = B.Color3.FromHexString(hex), n = m.getTotalVertices(), col = new Float32Array(n * 4);
+  for (let i = 0; i < n; i++) col.set([c.r, c.g, c.b, 1], i * 4);
+  m.setVerticesData(B.VertexBuffer.ColorKind, col, true);
+}
+function palautaVarit(m) { if (m && m._alkuVarit) m.setVerticesData(B.VertexBuffer.ColorKind, m._alkuVarit, true); }
+function asetaPanta(D, hex) {
+  if (!D || !hex || D.pantaVari === hex) return;
+  D.pantaVari = hex; varitaMesh(D.panta, hex); tallennaVarit(D.panta);
+}
+function asetaLika(D, hex, k) {
+  if (!D) return;
+  const voima = Math.max(0, Math.min(1, k || 0));
+  for (const m of D.vartalo || []) palautaVarit(m);
+  palautaVarit(D.panta);
+  (D.tahrat || []).forEach((m, i) => {
+    const nayta = voima > 0.06 && !!hex && (voima > 0.45 || i < Math.ceil((D.tahrat.length || 1) * (0.45 + voima)));
+    m.setEnabled(nayta);
+    if (nayta) { varitaMesh(m, hex); m.visibility = Math.min(1, 0.4 + voima); m.scaling.setAll(0.82 + voima * 0.22); }
+  });
+}
+function nollaaLika(D) { if (!D) return; D.likaHex = ''; D.likaT = 0; D.likaLaji = ''; asetaLika(D, '', 0); }
+function likaVoima(D) { return D && D.likaT > 0 ? Math.min(1, D.likaT / 2.2) : 0; }
 function buildDuck(drake) {
   const f = drake ? '#cfc8bd' : '#b98a5c', w = drake ? '#a39a8e' : '#94673f', h = drake ? '#1f9a63' : '#a97a4e';
   const p = [ball(f, [0, 0.34, -0.02], [0.52, 0.46, 0.86]), ball(drake ? '#7a4530' : '#a97a4e', [0, 0.38, 0.24], [0.45, 0.44, 0.42]), cyl(0.42, 0.2, 0.25, h, [0, 0.62, 0.3], [0.15, 0, 0]), ball(h, [0, 0.86, 0.34], [0.35, 0.35, 0.37]),
@@ -132,3 +172,12 @@ const waves = [0, 1, 2].map(() => { const m = MB.CreateTorus('w', {diameter: 2, 
 const puffs = Array.from({length: 14}, () => { const m = MB.CreateSphere('p', {diameter: 0.7, segments: 6}, scene); m.material = glow('#fff6e0', 0.85); m.setEnabled(false); return {m, t: 0, vx: 0, vz: 0}; });
 let puffI = 0;
 function puff(x, z, y = 0.3, sp = 1.5) { const p = puffs[puffI++ % puffs.length], a = Math.random() * 6.28; p.t = 0.6; p.vx = Math.cos(a) * sp; p.vz = Math.sin(a) * sp; p.m.position.set(x, y, z); p.m.setEnabled(true); }
+const roiskeet = Array.from({length: 20}, () => { const m = MB.CreateSphere('roiske', {diameter: 0.2, segments: 5}, scene); m.material = toonMat; m.setEnabled(false); m.receiveShadows = false; return {m, t: 0, vx: 0, vy: 0, vz: 0}; });
+let roiskeI = 0;
+function roiskuta(x, z, hex, n = 7, y = 0.28) {
+  for (let i = 0; i < n; i++) {
+    const p = roiskeet[roiskeI++ % roiskeet.length], a = Math.random() * 6.28, sp = 1.4 + Math.random() * 2.2;
+    p.t = 0.45 + Math.random() * 0.25; p.vx = Math.cos(a) * sp; p.vz = Math.sin(a) * sp; p.vy = 1.6 + Math.random() * 2.2;
+    varitaMesh(p.m, hex); p.m.position.set(x, y, z); p.m.scaling.setAll(0.7 + Math.random() * 0.7); p.m.setEnabled(true);
+  }
+}

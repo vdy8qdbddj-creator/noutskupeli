@@ -34,6 +34,7 @@ function step(dt) {
     if (G.sniff > 0) G.sniff -= dt;
     if (G.zoom > 0) { G.zoom -= dt; if (Math.abs(G.v) > 4 && Math.random() < dt * 22) puff(G.x - Math.sin(G.h), G.z - Math.cos(G.h)); }
     if (G.bait && (G.bait.t -= dt) <= 0) { G.bait = null; poop.setEnabled(false); }
+    stepKoristeet(dt);
     waves.forEach((w, i) => { w.setEnabled(!!G.bait); if (G.bait) { const k = (G.t * 0.5 + i / 3) % 1; w.position.set(G.bait.x, 0.25, G.bait.z); w.scaling.setAll(0.4 + k * 5); w.visibility = 1 - k; } });
     G.arrowT = Math.max(0, G.arrowT - dt); const sa = G.arrowT > 0 && G.sniff <= 0 && play_ && conf.id === 'ansa' && !G.carry; arrow.setEnabled(sa);
     if (sa) { const o = Math.sin(G.t * 6) * 0.25; arrow.position.set(G.x + Math.sin(G.arrowA) * o, 2.1 + G.y, G.z + Math.cos(G.arrowA) * o); arrow.rotation.y = G.arrowA; }
@@ -83,13 +84,37 @@ function step(dt) {
     for (; n < trail.length; n++) trail[n].setEnabled(false);
   } else trail.forEach(m => m.setEnabled(false));
   for (const p of puffs) if (p.t > 0) { p.t -= dt; p.m.position.x += p.vx * dt; p.m.position.z += p.vz * dt; p.m.position.y += dt; p.m.scaling.setAll(Math.max(0.01, p.t / 0.6)); if (p.t <= 0) p.m.setEnabled(false); }
+  for (const p of roiskeet) if (p.t > 0) { p.t -= dt; p.vy -= 9 * dt; p.m.position.x += p.vx * dt; p.m.position.z += p.vz * dt; p.m.position.y += p.vy * dt; if (p.m.position.y < 0.06) { p.m.position.y = 0.06; p.vy *= -0.25; } p.m.scaling.setAll(Math.max(0.01, p.t * 1.4)); if (p.t <= 0) p.m.setEnabled(false); }
   // latvat pois kameran ja koiran välistä
   const cx = cam.position.x, cz = cam.position.z, dx = G.x - cx, dz = G.z - cz, l2 = dx * dx + dz * dz || 1;
   if (!WORLD.kuu) for (const t of trees) { const f = Math.max(-0.1, Math.min(0.9, ((t.x - cx) * dx + (t.z - cz) * dz) / l2)), hide = Math.hypot(t.x - cx - dx * f, t.z - cz - dz * f) < 1.9 * t.s, g = hide ? 0 : 1; if (t.k !== g) { t.k += Math.sign(g - t.k) * Math.min(Math.abs(g - t.k), dt * 5); t.m.scaling.setAll(Math.max(0.001, t.s * t.k)); t.m.setEnabled(t.k > 0.02); } }
   if (!WORLD.kuu) for (const c of clouds) { c.position.x += dt * 0.9; if (c.position.x > 130) c.position.x = -130; }
   sun.position.set(G.x - sunDir.x * 60 + Math.sin(G.h) * 12, -sunDir.y * 60, G.z - sunDir.z * 60 + Math.cos(G.h) * 12);
 }
+function tahraaKoira(D, hex, laji, kesto) {
+  D.likaHex = hex; D.likaLaji = laji; D.likaKesto = kesto; D.likaT = kesto;
+}
+function stepKoristeet(dt) {
+  if (typeof stepMaali === 'function') stepMaali(dt);
+  const D = dogs[G.dog], osuma = G.mode === 'play' && !WORLD.kuu && !G.air ? osuuKoriste(G.x, G.z) : null;
+  if (osuma) {
+    if (G.koriste !== osuma.id) {
+      G.koriste = osuma.id;
+      if (osuma.laji === 'muta') { tahraaKoira(D, MUTA, 'muta', 9); say('Loiskis! Mutaa turkissa.', 2.2); roiskuta(G.x, G.z, MUTA, 8, 0.22); }
+      else if (osuma.laji === 'kaada') {
+        kaadaMaali(); G.koriste = 'maali'; tahraaKoira(D, osuma.vari || MAALI.hex, 'maali', 11); say('Hups! Ämpäri kaatui ja maalia roiskui!', 2.6); roiskuta(G.x, G.z, MAALI.hex, 10, 0.45);
+      } else { tahraaKoira(D, osuma.vari || MAALI.hex, 'maali', 11); say('Lisää maalia turkissa!', 2.2); roiskuta(G.x, G.z, MAALI.hex, 6, 0.22); }
+    } else if (osuma.laji === 'muta' && Math.abs(G.v) > 2.2 && Math.random() < dt * 7) roiskuta(G.x, G.z, MUTA, 3, 0.18);
+    else if (osuma.laji === 'maali' && Math.abs(G.v) > 2.2 && Math.random() < dt * 5) roiskuta(G.x, G.z, MAALI.hex, 2, 0.18);
+    if (osuma.laji !== 'kaada' || MAALI.kaatunut) D.likaT = D.likaKesto;
+  } else G.koriste = '';
+  for (const d of dogs) {
+    if (!osuma || d !== D) d.likaT = Math.max(0, d.likaT - dt);
+    asetaLika(d, d.likaHex, likaVoima(d));
+    if (d.likaT <= 0) { d.likaHex = ''; d.likaLaji = ''; }
+  }
+}
 menu(); $('load').remove();
 addEventListener('resize', () => { engine.resize(); if (G.mode !== 'menu') score(); });
-window.sorsapeli = {P, get tulokset() { return tulokset; }, jono, ajot, LISTAT, avaaTaulu, suljeTaulu, piirra, cat, gadget, useGadget, setGadget, cam, dogs, G, H, HUNT, ARENA, owner, cakes, horses, joyIn, ducks, people, TASKS, obstacles, inside, floorAt, press: () => { wantJump = true; }, step, scene, engine, start, skill, swapDog, pondField, wall, route, LEVEL, keys, MP, luoHuone, liityHuoneeseen, aloitaHuone, poistuHuoneesta, WORLD, MOON, spaceDucks, KUUSAVU, meneKuuhun, palaaMaahan, earthPortal, moonPortal, pinkMoon};
+window.sorsapeli = {P, get tulokset() { return tulokset; }, jono, ajot, LISTAT, avaaTaulu, suljeTaulu, piirra, cat, gadget, useGadget, setGadget, cam, dogs, G, H, HUNT, ARENA, owner, cakes, horses, joyIn, ducks, people, TASKS, obstacles, inside, floorAt, press: () => { wantJump = true; }, step, scene, engine, start, skill, swapDog, pondField, wall, route, LEVEL, keys, MP, luoHuone, liityHuoneeseen, aloitaHuone, poistuHuoneesta, WORLD, MOON, spaceDucks, KUUSAVU, meneKuuhun, palaaMaahan, earthPortal, moonPortal, pinkMoon, KORISTEET, MAALI, pantaVari, lahetaChat, siistiViesti};
 engine.runRenderLoop(() => { step(Math.min(engine.getDeltaTime() / 1000, 0.05)); scene.render(); });
