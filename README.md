@@ -12,6 +12,8 @@ Pelin voi avata tietokoneella kaksoisnapsauttamalla `index.html`-tiedostoa. Verk
 | Kylää, kaupunkia, puistoa, tallia, kuuta tai koristeita | `js/alueet/` |
 | Kakkajahtia, taikakissaa, sorsia tai avaruussorsia | `js/tehtavat/` |
 | Koirien ja muiden hahmojen ulkonäköä | `js/04-hahmot.js` |
+| Varjostusta, valon portaita, ääriviivoja | `js/toon.js`, valojen värit `js/02-nayttamo.js` ja kuussa `js/tehtavat/avaruus.js` |
+| Grafiikan laatua ja automaattista kevennystä | `js/laatu.js` |
 | Tuloslistoja | `LISTAT` tiedostossa `js/01-asetukset.js` |
 | Tulostaulun toimintaa | `js/tulostaulu.js` |
 | Nappeja, tekstejä ja ohjausta | `js/05-kayttoliittyma.js` |
@@ -25,6 +27,13 @@ Pelin voi avata tietokoneella kaksoisnapsauttamalla `index.html`-tiedostoa. Verk
 - **Muu tehtävä:** tee uusi tiedosto kansioon `js/tehtavat/`, lisää se `index.html`-tiedostoon ennen riviä `07-pelisilmukka.js` ja kutsu sitä funktiossa `step`.
 
 Tiedostojen järjestys `index.html`:ssä on tärkeä.
+
+## Piirretty ulkoasu
+
+- Valossa on kolme porrasta: varjo (`hemi.groundColor`), puolivalo (`hemi.diffuse`) ja täysi valo (siihen lisätään `sun.diffuse`). Liukuvaa valoa ei ole.
+- Tee uudet kappaleet muotojen apureilla (`box`, `ball`, `cyl`…) ja yhdistä ne: `meld` maisemalle ja esineille, `hahmo` hahmoille. Silloin portaat ja ääriviivat tulevat itsestään.
+- Valikon Grafiikka-napissa on kolme vaihtoehtoa. Automaattinen keventää kuvaa, jos peli nykii: ensin ääriviivat jäävät vain hahmoille, sitten tarkkuus pienenee. Hieno ja kevyt pysyvät valittuina.
+- `js/toon.js` muokkaa Babylonin omaa varjostinta. Jos Babylonin versio (7.30.0) vaihtuu, tarkista ulkoasu.
 
 ## Tulostaulu
 

@@ -116,5 +116,5 @@ function stepKoristeet(dt) {
 }
 menu(); $('load').remove();
 addEventListener('resize', () => { engine.resize(); if (G.mode !== 'menu') score(); });
-window.sorsapeli = {P, get tulokset() { return tulokset; }, jono, ajot, LISTAT, avaaTaulu, suljeTaulu, piirra, cat, gadget, useGadget, setGadget, cam, dogs, G, H, HUNT, ARENA, owner, cakes, horses, joyIn, ducks, people, TASKS, obstacles, inside, floorAt, press: () => { wantJump = true; }, step, scene, engine, start, skill, swapDog, pondField, wall, route, LEVEL, keys, MP, luoHuone, liityHuoneeseen, aloitaHuone, poistuHuoneesta, WORLD, MOON, spaceDucks, KUUSAVU, meneKuuhun, palaaMaahan, earthPortal, moonPortal, pinkMoon, KORISTEET, MAALI, pantaVari, lahetaChat, siistiViesti};
-engine.runRenderLoop(() => { step(Math.min(engine.getDeltaTime() / 1000, 0.05)); scene.render(); });
+window.sorsapeli = {P, get tulokset() { return tulokset; }, jono, ajot, LISTAT, avaaTaulu, suljeTaulu, piirra, cat, gadget, useGadget, setGadget, cam, dogs, G, H, HUNT, ARENA, owner, cakes, horses, joyIn, ducks, people, TASKS, obstacles, inside, floorAt, press: () => { wantJump = true; }, step, scene, engine, start, skill, swapDog, pondField, wall, route, LEVEL, keys, MP, luoHuone, liityHuoneeseen, aloitaHuone, poistuHuoneesta, WORLD, MOON, spaceDucks, KUUSAVU, LAATU, TOON, meneKuuhun, palaaMaahan, earthPortal, moonPortal, pinkMoon, KORISTEET, MAALI, pantaVari, lahetaChat, siistiViesti};
+engine.runRenderLoop(() => { stepLaatu(engine.getDeltaTime()); step(Math.min(engine.getDeltaTime() / 1000, 0.05)); scene.render(); });
