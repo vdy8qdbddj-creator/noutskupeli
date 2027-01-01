@@ -4,6 +4,8 @@ Selaimessa pelattava 3D-seikkailu, jossa labradorinnoutajat pelastavat sorsia ja
 
 Pelin voi avata tietokoneella kaksoisnapsauttamalla `index.html`-tiedostoa. Verkkoyhteys tarvitaan, koska pelimoottori ladataan verkosta.
 
+Pelin kehityssuunnitelma on tiedostossa [ROADMAP.md](ROADMAP.md).
+
 ## Mistä mikäkin löytyy
 
 | Haluan muuttaa | Tiedosto |
