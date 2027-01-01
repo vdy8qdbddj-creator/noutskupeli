@@ -30,4 +30,4 @@ for (let i = 0; i < 26; i++) { const x = -82 + rnd() * 116, z = (rnd() - 0.5) * 
 for (const k in solid) { const m = meld(solid[k], 0.04); m.freezeWorldMatrix(); }
 for (const k in flat) { const m = meld(flat[k], 0, false); m.freezeWorldMatrix(); }
 const clouds = [];
-for (let i = 0; i < 11; i++) { const p = []; for (let k = 0; k < 4; k++) p.push(ball('#ffffff', [k * 3.4 - 5, rnd() * 1.4, rnd() * 2], [5 + rnd() * 3, 3.6 + rnd() * 2, 4.5])); const m = B.Mesh.MergeMeshes(p, true, true); m.material = glow('#ffffff', 1); m.position.set((rnd() - 0.5) * 200, 34 + rnd() * 12, (rnd() - 0.5) * 200); clouds.push(m); }
+for (let i = 0; i < 11; i++) { const p = []; for (let k = 0; k < 4; k++) p.push(ball('#ffffff', [k * 3.4 - 5, rnd() * 1.4, rnd() * 2], [5 + rnd() * 3, 3.6 + rnd() * 2, 4.5])); const m = B.Mesh.MergeMeshes(p, true, true); m.material = toonMat; m.applyFog = false; m.position.set((rnd() - 0.5) * 200, 34 + rnd() * 12, (rnd() - 0.5) * 200); clouds.push(m); }
