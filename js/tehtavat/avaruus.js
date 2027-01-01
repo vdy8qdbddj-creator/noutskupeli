@@ -68,11 +68,11 @@ function asetaTaivas(kuu) {
   if (kuu) {
     const c = B.Color3.FromHexString('#070814');
     scene.clearColor = B.Color4.FromColor3(c, 1); scene.fogColor = c; scene.fogStart = 70; scene.fogEnd = 160;
-    hemi.intensity = 0.42; hemi.groundColor = new B.Color3(0.18, 0.18, 0.22); sun.intensity = 0.72;
+    hemi.intensity = 0.55; hemi.groundColor = new B.Color3(0.78, 0.74, 1.2); sun.diffuse = new B.Color3(0.58, 0.6, 0.7); sun.intensity = 0.72;
     document.body.style.background = '#070814';
   } else {
     scene.clearColor = earthSky.clear.clone(); scene.fogColor = earthSky.fog.clone(); scene.fogStart = earthSky.start; scene.fogEnd = earthSky.end;
-    hemi.intensity = earthSky.hemi; hemi.groundColor = new B.Color3(0.78, 0.76, 0.88); sun.intensity = earthSky.sun;
+    hemi.intensity = earthSky.hemi; hemi.groundColor = MAAN_VARJO.clone(); sun.diffuse = AURINKO.clone(); sun.intensity = earthSky.sun;
     document.body.style.background = '#9bd6f7';
   }
 }
