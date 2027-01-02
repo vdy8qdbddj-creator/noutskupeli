@@ -1,6 +1,6 @@
 # Hahmot
 
-Noutskupelin koirilla on omat kortit. Sinttu, Ansa ja Isle ovat pelattavia koiria, ja jokaisella on oma taito. Maisa ja Elli ovat tarinan hahmoja, jotka tulevat peliin myöhemmin.
+Noutskupelin koirilla on omat kortit. Sinttu, Ansa ja Isle ovat pelattavia koiria, ja jokaisella on oma taito. Maisa on kyläläinen, jolta saa myöhemmin tehtäviä. Elli on tarinan hahmo, joka tulee peliin myöhemmin.
 
 **Lue hahmon kortti aina ennen kuin muutat hahmoa tai teet siitä kuvan.** Kohta "Ei saa muuttua" pätee koko pelin ajan.
 
@@ -28,7 +28,7 @@ Noutskupelin koirilla on omat kortit. Sinttu, Ansa ja Isle ovat pelattavia koiri
   <tr>
     <td><a href="maisa.md"><img src="kuvat/maisa-anime-v3.jpg" alt="Maisa" width="180"></a></td>
     <td><a href="maisa.md">Maisa</a></td>
-    <td>Musta dobermannin ja saksanpaimenkoiran sekoitus, joka myy kylällä nakkeja. Ei vielä pelissä.</td>
+    <td>Musta dobermannin ja saksanpaimenkoiran sekoitus, joka myy kylällä nakkeja. Pelissä, tehtävät tulevat myöhemmin.</td>
   </tr>
   <tr>
     <td>Kuva puuttuu</td>

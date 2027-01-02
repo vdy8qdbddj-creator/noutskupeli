@@ -100,7 +100,25 @@ function buildHuman(c) { // ihminen: katse +z-suuntaan
   if (c.broom) put([cyl(1.7, 0.06, 0.06, '#a87850', [0, -0.6, 0.35], [1.2, 0, 0], 6), box(0.5, 0.34, 0.16, '#f0c24f', [0, -0.92, 1.2], [1.2, 0, 0])], arms[1]);
   return {root, head, legs, arms};
 }
-const people = PEOPLE.map((c, i) => ({...buildHuman(c), c, x: c.path[0][0], z: c.path[0][1], ang: c.face || 0, i: 0, ph: i, talk: 0, rest: 0, line: 0, size: c.size || 1}));
+// Maisa: dobermannin ja saksanpaimenkoiran sekoitus, violetti silinterihattu, punainen lintu ja vihreä panta. Katse +z-suuntaan.
+function buildMaisa(c) {
+  const root = new B.TransformNode(c.id, scene), f = '#1b1b23', dark = '#0f0e14', lila = '#7a35c8', puna = '#e8402f'; root.scaling.setAll(0.76);
+  const node = (x, y, z, par = root) => { const t = new B.TransformNode('n', scene); t.parent = par; t.position.set(x, y, z); return t; };
+  const put = (parts, par) => { const m = hahmo(parts, 0.028); m.parent = par; return m; };
+  put([caps(0.35, 1.8, f, [0, 1.27, 0], [Math.PI / 2, 0, 0]), ball(f, [0, 1.24, 0.5], [0.8, 0.98, 0.9]), ball(f, [0, 1.28, -0.58], [0.72, 0.76, 0.76]), caps(0.24, 1.15, f, [0, 1.72, 0.84], [0.5, 0, 0]),
+    ring(0.86, 0.1, '#4a4658', [0, 1.26, 0.22], [Math.PI / 2, 0, 0]), ring(0.56, 0.13, '#2fae55', [0, 1.8, 0.88], [0.5, 0, 0]), ball('#2fae55', [0, 1.55, 1.16], [0.17, 0.19, 0.08])], root);
+  const jalat = [[0.24, 0.6], [-0.24, 0.6], [0.24, -0.64], [-0.24, -0.64]].map(([x, z]) => { const n = node(x, 1.12, z); put([caps(0.125, 1.12, f, [0, -0.5, 0]), ball(f, [0, -1.02, 0.07], [0.28, 0.2, 0.4])], n); return n; });
+  const head = node(0, 2.22, 1.12), h = [ball(f, [0, 0, 0], [0.74, 0.7, 0.78], [0, 0, 0], 14), ball('#262630', [0, -0.12, 0.5], [0.36, 0.3, 0.84]), ball('#262630', [0, -0.25, 0.4], [0.28, 0.14, 0.6]), ball(dark, [0, -0.04, 0.9], [0.18, 0.14, 0.13]), ball('#ff8a95', [0.04, -0.33, 0.62], [0.15, 0.06, 0.34], [0.25, 0, 0]),
+    cyl(0.06, 0.82, 0.82, lila, [0, 0.33, -0.03], [0, 0, 0], 18), cyl(0.6, 0.6, 0.48, lila, [0, 0.64, -0.03], [0, 0, 0], 18), cyl(0.12, 0.52, 0.5, '#4f1f8c', [0, 0.43, -0.03], [0, 0, 0], 18)];
+  for (const s of [-1, 1]) h.push(ball('#ffffff', [0.17 * s, 0.07, 0.31], [0.19, 0.22, 0.12]), ball('#7a4a2c', [0.17 * s, 0.07, 0.34], [0.15, 0.18, 0.11]), ball(dark, [0.17 * s, 0.07, 0.37], [0.1, 0.12, 0.08]), ball('#ffffff', [0.145 * s, 0.11, 0.405], [0.05, 0.05, 0.03]),
+    cyl(0.36, 0.16, 0.3, f, [0.38 * s, 0.32, -0.08], [0, 0, -0.5 * s], 8), cyl(0.28, 0.02, 0.22, f, [0.52 * s, 0.4, 0.05], [1.9, 0, -0.35 * s], 8)); // korvan kärki taittuu eteen
+  put(h, head);
+  const lintu = node(0, 0.94, -0.03, head); put([ball(puna, [0, 0.14, 0], [0.26, 0.24, 0.36]), ball(puna, [0, 0.31, 0.13], [0.2, 0.2, 0.2]), cyl(0.12, 0, 0.07, '#ffb51f', [0, 0.3, 0.27], [Math.PI / 2, 0, 0], 6), ball('#c22f22', [0, 0.2, -0.24], [0.14, 0.06, 0.24], [0.5, 0, 0]),
+    ...[-1, 1].flatMap(s => [ball('#c22f22', [0.13 * s, 0.15, -0.02], [0.06, 0.15, 0.24]), ball(dark, [0.08 * s, 0.34, 0.19], [0.04, 0.05, 0.04], [0, 0, 0], 6)])], lintu);
+  const tail = node(0, 1.45, -0.92); put([cyl(0.95, 0.06, 0.18, f, [0, 0.36, -0.26], [-0.65, 0, 0])], tail);
+  return {root, head, legs: jalat, arms: [node(0, 0, 0), node(0, 0, 0)], tail, lintu};
+}
+const people = PEOPLE.map((c, i) => ({...(c.koira ? buildMaisa(c) : buildHuman(c)), c, x: c.path[0][0], z: c.path[0][1], ang: c.face || 0, i: 0, ph: i, talk: 0, rest: 0, line: 0, size: c.size || 1}));
 // Noudettavat esineet
 const ITEMS = {
   tohveli: () => [ball('#ff5f8f', [0, 0.1, 0], [0.42, 0.18, 0.85]), ball('#ff5f8f', [0, 0.2, 0.18], [0.44, 0.3, 0.48]), ball('#ffffff', [0, 0.27, -0.03], [0.46, 0.16, 0.16]), ball('#ffffff', [0, 0.37, 0.24], [0.16, 0.16, 0.16])],

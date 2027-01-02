@@ -40,7 +40,7 @@ function stepPeople(dt) {
     if (p.to) { // tallinomistaja liikkuu jahdin ohjaamana
       const dx = p.to[0] - p.x, dz = p.to[1] - p.z, l = Math.hypot(dx, dz);
       if (l > 0.15) { go = p.spd; p.goal = Math.atan2(dx, dz); const q = Math.min(l, go * dt); p.x += dx / l * q; p.z += dz / l * q; }
-    } else if (p.talk > 0 && far < 6) p.goal = Math.atan2(G.x - p.x, G.z - p.z);
+    } else if (p.talk > 0 && far < 6 && !c.koira) p.goal = Math.atan2(G.x - p.x, G.z - p.z);
     else if (c.path.length > 1) {
       const [tx, tz] = c.path[p.i], dx = tx - p.x, dz = tz - p.z, l = Math.hypot(dx, dz); p.goal = Math.atan2(dx, dz);
       const blocked = far < 1.2 && G.y < 1 && ((G.x - p.x) * dx + (G.z - p.z) * dz) > 0;
@@ -54,6 +54,11 @@ function stepPeople(dt) {
     if (wave) p.arms[1].rotation.set(0, 0, 2.5 + Math.sin(G.t * 9) * 0.3);
     if (p.sweeping) { p.arms[1].rotation.set(-0.5, Math.sin(G.t * 9) * 0.7, 0.1); p.arms[0].rotation.set(-0.6, 0, 0.3); }
     p.head.rotation.set(wave ? 0.22 : 0, 0, Math.sin(G.t * 1.4 + p.ph * 0.02) * 0.05);
+    if (c.koira) { // Maisa: pää seuraa pelaajaa, häntä heiluu ja lintu hyppii puhuessa
+      const k = far < 9 ? Math.atan2(G.x - p.x, G.z - p.z) - p.ang : 0, kohti = Math.max(-1.1, Math.min(1.1, Math.atan2(Math.sin(k), Math.cos(k))));
+      p.kaanto = (p.kaanto || 0) + (kohti - (p.kaanto || 0)) * Math.min(1, dt * 5); p.head.rotation.set(wave ? 0.12 + Math.sin(G.t * 9) * 0.05 : 0, p.kaanto, Math.sin(G.t * 1.4) * 0.04);
+      p.tail.rotation.y = Math.sin(G.t * (far < 9 ? 13 : 4)) * (far < 9 ? 0.6 : 0.25); p.lintu.position.y = 0.94 + (wave ? Math.abs(Math.sin(G.t * 8)) * 0.14 : 0);
+    }
     // koira ei kulje ihmisen läpi
     const m = 0.62; if (H.st !== 'kick' && far < m && far > 1e-3 && G.y < 1.4 * p.size) { G.x = p.x + (G.x - p.x) / far * m; G.z = p.z + (G.z - p.z) / far * m; push(G, 0.42, G.y); }
   }

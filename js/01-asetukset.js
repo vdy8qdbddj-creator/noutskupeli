@@ -27,6 +27,9 @@ const PEOPLE = [
    lines: ['Katso molempiin suuntiin ennen kuin ylität kadun!', 'Näin sateenkaaren värisen kissan! Se on nopeampi kuin yksikään koira. Paitsi ehkä Isle.', 'Suihkulähteellä on mukavan viileää.']},
   {id: 'talli', name: 'Tallinomistaja', path: [[-28, -42.2]], face: 0.6, skin: '#f1c39c', hair: '#c9702f', style: 'pitka', shirt: '#3f7f8c', legs: '#f0e2c4', broom: true,
    lines: ['Tervetuloa tallille! Maneesiin eivät koirat saa mennä.', 'Kuka täällä oikein vie kaikki kakat?', 'Hevoset tykkäävät porkkanoista.']},
+  // Maisa on koira: malli on funktiossa buildMaisa ja nakkikärry tiedostossa js/alueet/kyla.js. Seisoo paikallaan, vain pää kääntyy.
+  {id: 'maisa', name: 'Maisa', koira: true, path: [[-37, 4.6]], face: Math.PI / 2, size: 1.05,
+   lines: ['Hauhau, tervetuloa! Kohta saattaa tulla tehtäviä, joilla voi tienata nakkeja!', 'Tehtäviä ei ole vielä, mutta nakit ovat jo grillissä. Käy pian uudestaan!']},
 ];
 // Kakkajahti maneesissa: aika sekunteina, nopeus kuten SPEED. Suurempi speedUp = vaikeampi.
 const HUNT = {start: 14, max: 30, dropEvery: 3.2, notice: 10, ownerSpeed: 3.6, speedUp: 0.09, topSpeed: 11.5, sweep: 4};
