@@ -19,6 +19,21 @@ Kehitys etenee kuudessa haarassa ja neljässä vaiheessa. Vaiheen tehtävät teh
 
 Uudet sisällöt, kuten alueet, eläimet ja planeetta, ovat ehdotuksia. Lapset päättävät, mitä niistä tulee.
 
+## Linjaukset
+
+**Yksinpelikampanja ja moninpelimaailma ovat erillisiä pelitiloja.**
+
+| | Kampanja (yksin) | Yhteinen maailma (moninpeli) |
+|---|---|---|
+| **Sisältö** | Päätarina, tehtäväketjut ja hahmojen taustat | Vapaa tutkiminen, yhteiset tehtävät, kisat ja minipelit |
+| **Eteneminen** | Tallentuu, ja tarinalla on loppu | Ei muuta kampanjan etenemistä |
+
+Alueet, hahmot ja koirien taidot ovat samat molemmissa, joten ne tehdään vain kerran.
+
+**Pelattavalle hahmolle kerätään asusteita.** Kampanjassa löydetyt asusteet saa käyttöön myös moninpelissä. Kaikilla pelattavilla koirilla on samat kiinnityspaikat: pää, kaula ja selkä. Silloin sama asuste sopii jokaiselle.
+
+**Pannan väri ei ole hahmon tuntomerkki.** Moninpelissä jokaisella pelaajalla on eri värinen panta. Hahmon pitää erottua muusta ulkonäöstä, kuten turkista, kuonosta ja koosta.
+
 ## Lähtötilanne 2.1.2027
 
 - [x] Kolme koiraa, joilla jokaisella on oma taito
@@ -33,7 +48,8 @@ Suurimmat puutteet: pelissä ei ole vielä ääniä, pelin eteneminen ei tallenn
 ## Vaihe 1: Perusta kuntoon (v0.5)
 
 **Pelimekaniikka**
-- [ ] Eteneminen tallentuu laitteelle, ja peliä voi jatkaa siitä, mihin jäi
+- [ ] Aloitusvalikossa valitaan kampanja tai yhteinen maailma
+- [ ] Kampanjan eteneminen tallentuu laitteelle, ja peliä voi jatkaa siitä, mihin jäi
 - [ ] Lyhyt alkuohje: liiku, hyppää, käytä taitoa ja nouda ensimmäinen sorsa
 - [ ] Kameran ja kosketusohjauksen hionta oikeilla puhelimilla
 - [ ] Liikkuminen tuntuu pehmeämmältä: kiihdytys, jarrutus ja kääntyminen
@@ -48,7 +64,9 @@ Suurimmat puutteet: pelissä ei ole vielä ääniä, pelin eteneminen ei tallenn
 - [ ] Kuun hionta: avaruussorsien kypärät oikein päin, sorsat räpyttävät siipiään, pienet kuut ja planeetat kelluvat ilmassa, sorsien palautuspaikka on kelluvalla planeetalla, Maa näkyy kaukana ja kuun pinta on realistisempi, mutta piirrostyyli säilyy
 
 **Hahmot**
-- [ ] Pannan värin valinta ja ensimmäiset asusteet, kuten huivi ja hattu
+- [ ] Pannan värin valinta yksinpelissä
+- [ ] Ensimmäiset kerättävät asusteet, kuten huivi ja hattu. Kiinnityspaikat ovat pää, kaula ja selkä.
+- [ ] Kerätyt asusteet tallentuvat, ja ne näkyvät myös muille pelaajille moninpelissä
 
 **Tehtävät**
 - [ ] Kolme uutta noutotehtävää `TASKS`-listaan, lasten ideoista
@@ -82,7 +100,7 @@ Suurimmat puutteet: pelissä ei ole vielä ääniä, pelin eteneminen ei tallenn
 - [ ] Kylän asukkaille omat tarinat ja repliikit, jotka muuttuvat tehtävien myötä
 
 **Tehtävät**
-- [ ] Päätarinan alku: miksi sorsat eksyivät, ja kuka auttaa löytämään ne?
+- [ ] Päätarinan alku kampanjaan: miksi sorsat eksyivät, ja kuka auttaa löytämään ne?
 - [ ] Tehtäväketjut, joissa yksi tehtävä avaa seuraavan
 - [ ] Jokaiselle uudelle alueelle vähintään kaksi tehtävää
 
@@ -110,8 +128,8 @@ Suurimmat puutteet: pelissä ei ole vielä ääniä, pelin eteneminen ei tallenn
 - [ ] Oma koira: pelaaja valitsee turkin, koon ja taidon
 
 **Tehtävät**
-- [ ] Päätarinan loppu: kylän juhla puiston lammella, johon tuodaan kaikki pelastetut eläimet
-- [ ] Viimeinen tehtävä, jonka voi tehdä yksin tai yhdessä
+- [ ] Päätarinan loppu kampanjaan: kylän juhla puiston lammella, johon tuodaan kaikki pelastetut eläimet
+- [ ] Kampanjan viimeinen tehtävä, joka tehdään yksin
 - [ ] Lopputekstit, joiden jälkeen vapaa tutkiminen jatkuu
 - [ ] Päivän tehtävä, joka vaihtuu joka päivä
 - [ ] Merkit saavutuksista, samaan tapaan kuin nykyinen avaruusmerkki
@@ -169,6 +187,6 @@ Suurimmat puutteet: pelissä ei ole vielä ääniä, pelin eteneminen ei tallenn
 
 - Jokainen tehtävä näyttää pelin aikana ajan tai kappalemäärän, ja paras tulos jää tehtävän omalle listalle.
 - Jokainen muutos kokeillaan puhelimella ennen kuin se merkitään valmiiksi.
-- Yksinpeli toimii aina myös ilman yhteispeliä.
+- Kampanja toimii aina ilman yhteispeliä, eikä moninpeli muuta kampanjan etenemistä.
 - Repo on julkinen: ei oikeita nimiä, valokuvia eikä salasanoja.
 - Kun kohta valmistuu, vaihda `[ ]` muotoon `[x]`. Uudet ideat lisätään oikean haaran alle.
