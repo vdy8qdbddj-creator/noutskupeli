@@ -8,12 +8,12 @@ Kehitys etenee kuudessa haarassa ja neljässä vaiheessa. Vaiheen tehtävät teh
 
 | Haara | 1. Perusta kuntoon (v0.5) | 2. Maailma kasvaa (v0.7) | 3. Yhdessä pelaten (v0.9) |
 |---|---|---|---|
-| **Pelimekaniikka** | Tallennus ja alkuohje | Uinti ja kaivaminen | Luut ja uudet taidot |
+| **Pelimekaniikka** | Tallennus, alkuohje ja liike | Uinti, pesu ja kaivaminen | Luut ja uudet taidot |
 | **Grafiikka ja äänet** | Äänet ja musiikki | Uudet 3D-mallit | Sää ja vuorokausi |
-| **Pelimaailma** | Kartta ruudulle | Lasten omat alueet | Talvi ja uusi planeetta |
-| **Hahmot** | Pannat ja asusteet | Uudet eläinystävät | Oma koira |
-| **Tehtävät** | Kolme noutotehtävää | Tarina ja tehtäväketju | Päivän tehtävät |
-| **Moninpeli** | Turvallinen juttelu | Yhteiset tehtävät | Kisat ja minipelit |
+| **Pelimaailma** | Kartta ja kuun hionta | Lasten omat alueet | Talvi, juhla ja uusi planeetta |
+| **Hahmot** | Pannat ja asusteet | Maisa ja eläinystävät | Oma koira |
+| **Tehtävät** | Kolme noutotehtävää | Tarina ja tehtäväketju | Tarinan loppu ja päivän tehtävät |
+| **Moninpeli** | Testikanta ja turvallinen juttelu | Yhteiset tehtävät | Kisat ja minipelit |
 
 **Vaihe 4, grande finaali (v1.0):** peli julkaistaan.
 
@@ -36,6 +36,8 @@ Suurimmat puutteet: pelissä ei ole vielä ääniä, pelin eteneminen ei tallenn
 - [ ] Eteneminen tallentuu laitteelle, ja peliä voi jatkaa siitä, mihin jäi
 - [ ] Lyhyt alkuohje: liiku, hyppää, käytä taitoa ja nouda ensimmäinen sorsa
 - [ ] Kameran ja kosketusohjauksen hionta oikeilla puhelimilla
+- [ ] Liikkuminen tuntuu pehmeämmältä: kiihdytys, jarrutus ja kääntyminen
+- [ ] Hyppy onnistuu hetken sen jälkeen, kun koira on juossut reunalta, ja liian aikaisin painettu hyppy muistetaan laskeutumiseen asti
 
 **Grafiikka ja äänet**
 - [ ] Äänet kohtaan `SOUNDS`: kvaak, nouto, loiske, hyppy, taito, voitto, miau ja vekotin
@@ -43,6 +45,7 @@ Suurimmat puutteet: pelissä ei ole vielä ääniä, pelin eteneminen ei tallenn
 
 **Pelimaailma**
 - [ ] Pieni kartta, jossa näkyvät alueet, oma koira ja tehtävien antajat
+- [ ] Kuun hionta: avaruussorsien kypärät oikein päin, sorsat räpyttävät siipiään, pienet kuut ja planeetat kelluvat ilmassa, sorsien palautuspaikka on kelluvalla planeetalla, Maa näkyy kaukana ja kuun pinta on realistisempi, mutta piirrostyyli säilyy
 
 **Hahmot**
 - [ ] Pannan värin valinta ja ensimmäiset asusteet, kuten huivi ja hattu
@@ -52,6 +55,7 @@ Suurimmat puutteet: pelissä ei ole vielä ääniä, pelin eteneminen ei tallenn
 - [ ] Tehtävälista, josta näkee avoimet ja valmiit tehtävät
 
 **Moninpeli**
+- [ ] Erillinen Firebasen testitietokanta esikatseluille ja testaukselle. Nyt esikatselut käyttävät oikean pelin tietokantaa.
 - [ ] Yhteispelin testaus oikeilla puhelimilla ja oikealla Firebasella
 - [ ] Juttelu valmiilla viesteillä ja hymiöillä. Vapaa teksti jää vain tuttujen huoneisiin.
 
@@ -61,6 +65,7 @@ Suurimmat puutteet: pelissä ei ole vielä ääniä, pelin eteneminen ei tallenn
 
 **Pelimekaniikka**
 - [ ] Uinti lammessa ja uusilla vesialueilla
+- [ ] Muta ja maaliroiskeet huuhtoutuvat vedessä, ja koira ravistaa turkkinsa rannalla
 - [ ] Kaivaminen: maasta löytyy tavaroita ja aarteita
 
 **Grafiikka ja äänet**
@@ -72,18 +77,19 @@ Suurimmat puutteet: pelissä ei ole vielä ääniä, pelin eteneminen ei tallenn
 - [ ] Alueet ladataan vasta, kun pelaaja lähestyy niitä, jotta peli pysyy sujuvana puhelimella
 
 **Hahmot**
+- [ ] Maisa: täysin musta dobermannin ja saksanpaimenkoiran sekoitus, jonka korvien kärjet taittuvat osittain. Hänellä on violetti silinterihattu, jonka päällä istuu pieni punainen lintu, vihreä panta ja nakkikoju, jossa lukee NAKKI. Lapset päättävät myöhemmin, mikä Maisan tehtävä pelissä on.
 - [ ] Uusia eläinystäviä, esimerkiksi siili ja orava
 - [ ] Kylän asukkaille omat tarinat ja repliikit, jotka muuttuvat tehtävien myötä
 
 **Tehtävät**
-- [ ] Päätarina: miksi sorsat eksyivät, ja kuka auttaa löytämään ne?
+- [ ] Päätarinan alku: miksi sorsat eksyivät, ja kuka auttaa löytämään ne?
 - [ ] Tehtäväketjut, joissa yksi tehtävä avaa seuraavan
 - [ ] Jokaiselle uudelle alueelle vähintään kaksi tehtävää
 
 **Moninpeli**
 - [ ] Tehtäviä, joissa tarvitaan kaksi koiraa, esimerkiksi ison oksan kantaminen
 
-**Valmis, kun** tarinan voi pelata alusta loppuun, uusia alueita on vähintään kaksi ja peli pyörii tavallisella puhelimella vähintään 30 kuvaa sekunnissa.
+**Valmis, kun** tarinan alun voi pelata, uusia alueita on vähintään kaksi ja peli pyörii tavallisella puhelimella vähintään 30 kuvaa sekunnissa.
 
 ## Vaihe 3: Yhdessä pelaten (v0.9)
 
@@ -97,12 +103,16 @@ Suurimmat puutteet: pelissä ei ole vielä ääniä, pelin eteneminen ei tallenn
 
 **Pelimaailma**
 - [ ] Talvinen versio kylästä
+- [ ] Puiston lammelle kylän juhla, johon tuodaan kaikki pelastetut eläimet
 - [ ] Kuun portaalista pääsee myös uudelle planeetalle
 
 **Hahmot**
 - [ ] Oma koira: pelaaja valitsee turkin, koon ja taidon
 
 **Tehtävät**
+- [ ] Päätarinan loppu: kylän juhla puiston lammella, johon tuodaan kaikki pelastetut eläimet
+- [ ] Viimeinen tehtävä, jonka voi tehdä yksin tai yhdessä
+- [ ] Lopputekstit, joiden jälkeen vapaa tutkiminen jatkuu
 - [ ] Päivän tehtävä, joka vaihtuu joka päivä
 - [ ] Merkit saavutuksista, samaan tapaan kuin nykyinen avaruusmerkki
 
@@ -110,7 +120,7 @@ Suurimmat puutteet: pelissä ei ole vielä ääniä, pelin eteneminen ei tallenn
 - [ ] Kisat: juoksukisa ja joukkueiden sorsajahti
 - [ ] Minipelit, kuten piilonen ja pallon nouto
 
-**Valmis, kun** neljä pelaajaa on pelannut puoli tuntia oikeilla puhelimilla ilman katkoja ja vähintään viisi perheen ulkopuolista testaajaa on kokeillut peliä.
+**Valmis, kun** päätarinan voi pelata loppuun kylän juhlaan ja lopputeksteihin asti, neljä pelaajaa on pelannut puoli tuntia oikeilla puhelimilla ilman katkoja ja vähintään viisi perheen ulkopuolista testaajaa on kokeillut peliä.
 
 ## Vaihe 4: Grande finaali, julkaisu (v1.0)
 
