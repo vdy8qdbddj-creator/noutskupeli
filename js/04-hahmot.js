@@ -18,7 +18,7 @@ function buildDog(d) {
   put(hp, head);
   const tail = node(0, 1.18, -0.95), tm = put([cyl(1, 0.09, 0.27, d.fur, [0, 0.42, -0.24], [-0.55, 0, 0])], tail);
   const legs = [[0.27, 0.62], [-0.27, 0.62], [0.27, -0.62], [-0.27, -0.62]].map(([x, z]) => {
-    const p = node(x, 0.86, z); put([caps(0.145, 0.86, d.fur, [0, -0.38, 0]), ball(d.brow || d.fur, [0, -0.77, 0.07], pup ? [0.38, 0.22, 0.46] : [0.32, 0.2, 0.42])], p); return p;
+    const p = node(x, 0.86, z); put([caps(0.145, 0.86, d.fur, [0, -0.38, 0]), ball(d.fur, [0, -0.77, 0.07], pup ? [0.38, 0.22, 0.46] : [0.32, 0.2, 0.42])], p); return p;
   });
   const vartalo = rig.getChildMeshes().filter(m => m !== panta);
   vartalo.forEach(tallennaVarit); tallennaVarit(panta);

@@ -1,6 +1,8 @@
 # Sinttu
 
-![Sinttu, musta labradorinnoutaja harmaalla kuonolla](kuvat/sinttu-anime.jpg)
+![Sinttu edestä, sivulta ja takaa: tummanharmaa labradorinnoutaja, jolla on harmaa kuono ja harmaat kulmakarvat](kuvat/sinttu-malli.png)
+
+Tämä on Sintun mallikuva. Käytä sitä pohjana uusissa kuvissa ja 3D-mallissa.
 
 [Takaisin hahmojen listaan](README.md)
 
@@ -14,18 +16,18 @@ Sinttu on tummanharmaa labradorinnoutaja, aikuisen koiran kokoinen.
 
 | Kohta | Väri |
 |---|---|
-| Turkki | `#3a3a46` |
+| Turkki ja tassut | `#3a3a46` |
 | Kuono | `#c9c9cf` |
-| Kulmakarvat ja tassut | `#a9a9b2` |
+| Kulmakarvat | `#a9a9b2` |
 | Silmät | `#c98338` |
 
-**Ei saa muuttua:** harmaa kuono, harmaat kulmakarvat ja harmaat tassut.
+**Ei saa muuttua:** tummanharmaa turkki, harmaa kuono ja harmaat kulmakarvat. Tassut ovat turkin väriset.
 
 **Saa muuttua:** panta ja asusteet vaihtuvat. Asusteiden paikat ovat pää, kaula ja selkä. Pannan väri ei ole tuntomerkki, koska moninpelissä jokaisella pelaajalla on eri värinen panta.
 
-**Kuvassa korjattavaa:** turkki on liian musta, ja harmaat kulmakarvat ja tassut puuttuvat.
+**Vanhentunut kuva:** `kuvat/sinttu-anime.jpg`. Siinä turkki on liian musta, eikä harmaita kulmakarvoja ole.
 
-**Kuvaus renderöintiin:** Vanha tummanharmaa labradorinnoutaja, jolla on vaaleanharmaa kuono, harmaat kulmakarvat, harmaat tassut ja meripihkanruskeat silmät. Miettelijäs ja lempeä ilme. Piirretty animetyyli, selkeät mustereunat, kolme valon porrasta ja yksinkertainen tausta.
+**Kuvaus renderöintiin:** Vanha tummanharmaa labradorinnoutaja, jolla on vaaleanharmaa kuono, harmaat kulmakarvat, turkin väriset tassut ja meripihkanruskeat silmät. Miettelijäs ja lempeä ilme. Piirretty animetyyli, selkeät mustereunat, kolme valon porrasta ja yksinkertainen tausta.
 
 ## Ikä
 
