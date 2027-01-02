@@ -21,7 +21,7 @@ Noutskupelin koirilla on omat kortit. Sinttu, Ansa ja Isle ovat pelattavia koiri
     <td>Aikuinen musta labradorinnoutaja. Tarkka nenä näyttää lähimmän sorsan suunnan.</td>
   </tr>
   <tr>
-    <td><a href="isle.md"><img src="kuvat/isle-anime.jpg" alt="Isle" width="180"></a></td>
+    <td><a href="isle.md"><img src="kuvat/isle-malli.png" alt="Isle" width="180"></a></td>
     <td><a href="isle.md">Isle</a></td>
     <td>Viiden kuukauden ikäinen tummanruskea labradorinpentu. Hepulikohtaus antaa tuplanopeuden.</td>
   </tr>

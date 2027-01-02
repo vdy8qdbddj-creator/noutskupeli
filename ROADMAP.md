@@ -97,7 +97,7 @@ Suurimmat puutteet: pelissä ei ole vielä ääniä, pelin eteneminen ei tallenn
 **Hahmot**
 - [ ] Maisa: täysin musta dobermannin ja saksanpaimenkoiran sekoitus, jonka korvien kärjet taittuvat osittain. Hänellä on violetti silinterihattu, jonka päällä istuu pieni punainen lintu, vihreä panta ja nakkikoju, jossa lukee NAKKEJA. Maisa on kyläläinen, joka on mukana tarinassa ja muutamassa tehtävässä ([kortti](docs/hahmot/maisa.md)).
 - [ ] Elli: 9-vuotias musta ja roteva labradori, Ansan hyvä kaveri ja tarinan hahmo ([kortti](docs/hahmot/elli.md))
-- [ ] Koirien tuntomerkit korttien mukaan: Ansan nopea häntä ja Islen vaaleat silmänympärykset
+- [x] Koirien tuntomerkit korttien mukaan: Ansan mustempi turkki, tonttukorvat ja nopea häntä sekä Islen vaaleat silmänympärykset
 - [ ] Uusia eläinystäviä, esimerkiksi siili ja orava
 - [ ] Kylän asukkaille omat tarinat ja repliikit, jotka muuttuvat tehtävien myötä
 

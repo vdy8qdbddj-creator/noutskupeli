@@ -3,7 +3,7 @@ function step(dt) {
   G.t += dt; const D = dogs[G.dog], conf = DOGS[G.dog], play_ = G.mode === 'play';
   if (toastT > 0 && (toastT -= dt) <= 0) $('toast').style.opacity = 0;
   if (G.mode === 'menu') {
-    dogs.forEach((d, i) => { d.tail.rotation.y = Math.sin(G.t * 11 + i) * 0.6; d.head.rotation.set(0, Math.sin(G.t * 0.8 + i * 2) * 0.2, Math.sin(G.t * 1.3 + i) * 0.1); d.legs.forEach(l => l.rotation.x = 0); });
+    dogs.forEach((d, i) => { d.tail.rotation.y = Math.sin(G.t * 11 * d.hanta + i) * (d.hanta > 1 ? 0.8 : 0.6); d.head.rotation.set(0, Math.sin(G.t * 0.8 + i * 2) * 0.2, Math.sin(G.t * 1.3 + i) * 0.1); d.legs.forEach(l => l.rotation.x = 0); });
     const far = Math.max(4.2, 1.8 / (0.514 * innerWidth / innerHeight)); cam.position.set(Math.sin(G.t * 0.25) * 0.4, 1.55, -17 - far); look.set(0, innerWidth < innerHeight ? 0.9 : 0.8, -17); cam.setTarget(look);
   } else {
     if (play_) G.time += dt; stepAjat(dt);
@@ -49,7 +49,7 @@ function step(dt) {
     D.rig.position.y = Math.abs(Math.cos(G.ph)) * 0.12 * amp - G.sq * 0.18; D.rig.rotation.x = Math.sin(G.ph * 2) * (fast ? 0.09 : 0.03) * amp - G.sq * 0.3 + G.sn * 0.12;
     if (G.sq > 0.1) { L[2].rotation.x = L[3].rotation.x = -0.7 * G.sq; }
     D.head.rotation.set(G.sn * (0.75 + Math.sin(G.t * 25) * 0.08), G.sn * Math.sin(G.t * 7) * 0.4, Math.sin(G.t * 1.7) * 0.06 * (1 - amp)); D.head.position.y = 1.68 - G.sn * 0.45;
-    D.tail.rotation.y = Math.sin(G.t * (G.carry ? 16 : 10)) * 0.55;
+    D.tail.rotation.y = Math.sin(G.t * (G.carry ? 16 : 10) * D.hanta) * (D.hanta > 1 ? 0.8 : 0.55);
     // lammelle palautus
     if (play_ && !WORLD.kuu && G.carry && Math.hypot(G.x, G.z) < PR + 2.6) {
       if (typeof MP !== 'undefined' && MP.on) mpTuoSorsa();

@@ -9,9 +9,11 @@ function buildDog(d) {
     caps(0.31, 1.05, d.fur, [0, 1.3, 0.82], [0.65, 0, 0]), ball('#ffd84a', [0, 1.07, 1.12], [0.17, 0.2, 0.08])], rig);
   const panta = hahmo([ring(0.68, 0.13, d.collar, [0, 1.36, 0.86], [0.65, 0, 0])], 0.028); panta.parent = rig;
   const head = node(0, 1.68, 1.08), hs = pup ? 1.2 : 1; head.scaling.setAll(hs);
+  const e = d.rengas ? 0.035 : 0; // silmät esiin renkaan päältä
   const hp = [ball(d.fur, [0, 0, 0], [0.88, 0.8, 0.86], [0, 0, 0], 14), ball(d.muzzle, [0, -0.13, 0.46], [0.47, 0.36, 0.66]), ball(d.muzzle, [0, -0.26, 0.4], [0.36, 0.18, 0.5]), ball(dark, [0, -0.02, 0.77], [0.2, 0.14, 0.13])];
   for (const s of [-1, 1]) {
-    hp.push(ball('#c98338', [0.2 * s, 0.1, 0.36], [0.19, 0.22, 0.12]), ball(dark, [0.2 * s, 0.1, 0.4], [0.13, 0.16, 0.1]), ball('#ffffff', [0.17 * s, 0.14, 0.445], [0.06, 0.06, 0.04]));
+    hp.push(ball('#c98338', [0.2 * s, 0.1, 0.36 + e], [0.19, 0.22, 0.12]), ball(dark, [0.2 * s, 0.1, 0.4 + e], [0.13, 0.16, 0.1]), ball('#ffffff', [0.17 * s, 0.14, 0.445 + e], [0.06, 0.06, 0.04]));
+    if (d.rengas) hp.push(ball(d.rengas, [0.2 * s, 0.1, 0.335], [0.29, 0.33, 0.11])); // vaalea silmänympärys
     if (d.korvat === 'tonttu') hp.push( // korva taittuu tyvestä taakse niskaa vasten, tyvessä on kuoppa
       ball(d.fur, [0.4 * s, 0.2, -0.1], [0.2, 0.26, 0.28]), ball(dark, [0.475 * s, 0.2, -0.04], [0.08, 0.13, 0.13]),
       cyl(0.62, 0.34, 0.05, d.fur, [0.5 * s, 0.02, -0.38], [0.75, 0, 0.16 * s]));
@@ -37,7 +39,7 @@ function buildDog(d) {
   [[0.02, 1.48, 0.02, 0.34], [0.36, 1.3, -0.16, 0.32], [-0.38, 1.26, 0.14, 0.3], [0.24, 1.2, 0.5, 0.28], [-0.22, 1.14, -0.52, 0.3], [0.42, 1.04, 0.22, 0.26], [-0.42, 1.0, -0.2, 0.26], [0.1, 1.42, -0.4, 0.28]].forEach(([x, y, z, s], i) => lisaaTahra(rig, x, y, z, s, [0.15, i * 0.45, 0.2]));
   [[0.44, 0.12, 0.04, 0.22], [-0.42, 0.06, 0.16, 0.2], [0.02, 0.4, -0.02, 0.2], [0.16, 0.2, 0.34, 0.16]].forEach(([x, y, z, s], i) => lisaaTahra(head, x, y, z, s, [0.25, i * 0.6, 0.15]));
   legs.forEach((p, i) => lisaaTahra(p, 0.14 * (i % 2 ? -1 : 1), -0.32, 0.12, 0.2, [0.2, i * 0.4, 0]));
-  return {root, rig, head, tail, tm, legs, mouth: node(0, -0.3, 0.72, head), panta, vartalo, tahrat, pantaVari: d.collar, likaHex: '', likaT: 0, likaKesto: 9, likaLaji: ''};
+  return {root, rig, head, hanta: d.hanta || 1, tail, tm, legs, mouth: node(0, -0.3, 0.72, head), panta, vartalo, tahrat, pantaVari: d.collar, likaHex: '', likaT: 0, likaKesto: 9, likaLaji: ''};
 }
 function tallennaVarit(m) { const c = m.getVerticesData(B.VertexBuffer.ColorKind); m._alkuVarit = c ? Float32Array.from(c) : null; }
 function varitaMesh(m, hex) {

@@ -3,9 +3,9 @@
 const DOGS = [
   {id: 'sinttu', name: 'Sinttu', fur: '#3a3a46', muzzle: '#c9c9cf', brow: '#a9a9b2', collar: '#3f8fe8', size: 1,
    skill: 'Kakka', info: '14 v. Houkuttelee sorsat luokseen', cooldown: 8},
-  {id: 'ansa', name: 'Ansa', fur: '#1f1f29', muzzle: '#2b2b37', brow: null, korvat: 'tonttu', collar: '#ef4136', size: 1,
+  {id: 'ansa', name: 'Ansa', fur: '#1f1f29', muzzle: '#2b2b37', brow: null, korvat: 'tonttu', hanta: 1.9, collar: '#ef4136', size: 1,
    skill: 'Haistele', info: 'Aikuinen. Haistaa sorsan suunnan', cooldown: 6},
-  {id: 'isle', name: 'Isle', fur: '#7a4a2c', muzzle: '#8d5a38', brow: null, collar: '#ffb51f', size: 0.74,
+  {id: 'isle', name: 'Isle', fur: '#5f3826', muzzle: '#704632', brow: null, rengas: '#d3a878', collar: '#ffb51f', size: 0.74,
    skill: 'Hepuli', info: '5 kk. Juoksee tupla\u00adnopeudella', cooldown: 9},
 ];
 const DOG_SCALE = 0.65, DUCK_SCALE = 0.88; // eläinten koko ympäristöön nähden

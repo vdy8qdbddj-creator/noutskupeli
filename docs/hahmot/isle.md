@@ -1,6 +1,10 @@
 # Isle
 
-![Isle, tummanruskea labradorinpentu juoksemassa](kuvat/isle-anime.jpg)
+![Isle edestä, sivulta ja takaa: tummanruskea labradorinpentu](kuvat/isle-malli.png)
+
+Tämä on Islen mallikuva väriin ja mittasuhteisiin. **Silmänympärysten malli on alla oleva pelikuva**, koska mallikuvassa ne ovat liian haaleat.
+
+![Isle pelissä: vaaleat silmänympärykset](kuvat/isle-silmat.png)
 
 [Takaisin hahmojen listaan](README.md)
 
@@ -12,12 +16,12 @@ Isle
 
 Isle on tummanruskea labradorinnoutajan pentu. Koko on 0,74, kun aikuisen koko on 1. Pää ja tassut ovat vartaloon nähden isot.
 
-| Kohta | Pelissä nyt | Tavoite |
-|---|---|---|
-| Turkki ja tassut | `#7a4a2c` | tummanruskea, hieman kortin kuvaa vaaleampi |
-| Kuono | `#8d5a38` | hieman turkkia vaaleampi |
-| Silmänympärykset | puuttuvat | vaaleat, erottuvat selvästi |
-| Silmät | `#c98338` | sama |
+| Kohta | Väri |
+|---|---|
+| Turkki ja tassut | `#5f3826` |
+| Kuono | `#704632` |
+| Silmänympärykset | `#d3a878` |
+| Silmät | `#c98338` |
 
 **Ei saa muuttua:** ruskea turkki, vaaleat silmänympärykset, pieni koko, iso pää ja isot tassut.
 
@@ -25,7 +29,7 @@ Isle on tummanruskea labradorinnoutajan pentu. Koko on 0,74, kun aikuisen koko o
 
 **Saa muuttua:** panta ja asusteet vaihtuvat. Asusteiden paikat ovat pää, kaula ja selkä. Pannan väri ei ole tuntomerkki, koska moninpelissä jokaisella pelaajalla on eri värinen panta.
 
-**Kuvassa korjattavaa:** turkki on liian tumma, ja vaaleat silmänympärykset puuttuvat.
+**Vanhentunut kuva:** `kuvat/isle-anime.jpg`. Siinä vaaleat silmänympärykset puuttuvat.
 
 **Kuvaus renderöintiin:** Viiden kuukauden ikäinen tummanruskea labradorinpentu, jolla on selvästi vaaleat silmänympärykset, meripihkanruskeat silmät, iso pää ja isot tassut. Vauhdikas ja höpsö ilme. Piirretty animetyyli, selkeät mustereunat, kolme valon porrasta ja yksinkertainen tausta.
 

@@ -194,7 +194,7 @@ function piirraVieraat(dt) {
     const amp = Math.min(1, Math.abs(v.v) / 6), sn = Math.sin(v.ph), L = D.legs;
     if (s.air && v.y > 0.02) { L[0].rotation.x = L[1].rotation.x = -0.8; L[2].rotation.x = L[3].rotation.x = 0.8; }
     else { L[0].rotation.x = L[3].rotation.x = sn * 0.7 * amp; L[1].rotation.x = L[2].rotation.x = -sn * 0.7 * amp; }
-    D.rig.position.y = Math.abs(Math.cos(v.ph)) * 0.12 * amp - (s.squat ? 0.18 : 0); D.tail.rotation.y = Math.sin(G.t * 10) * 0.55;
+    D.rig.position.y = Math.abs(Math.cos(v.ph)) * 0.12 * amp - (s.squat ? 0.18 : 0); D.tail.rotation.y = Math.sin(G.t * 10 * D.hanta) * (D.hanta > 1 ? 0.8 : 0.55);
     D.head.rotation.set(s.sniff ? 0.75 : 0, 0, 0);
     D.likaHex = s.lika || ''; D.likaT = s.likaT || 0; D.likaLaji = s.likaLaji || ''; D.likaKesto = D.likaLaji === 'maali' ? 11 : 9;
     asetaPanta(D, pantaVari(v.id)); asetaLika(D, D.likaHex, likaVoima(D));
