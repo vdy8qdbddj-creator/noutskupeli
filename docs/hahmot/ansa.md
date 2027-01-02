@@ -10,9 +10,23 @@ Ansa
 
 ## Rotu ja ulkonäkö
 
-Ansa on aikuinen musta labradorinnoutaja. Kuvassa hän nostaa kuonoaan ja haistelee ilmaa. Hänellä on vihreä panta ja sydämen muotoinen nimilaatta.
+Ansa on kokonaan musta labradorinnoutaja, samankokoinen kuin Sinttu.
 
-Pelissä Ansa on musta koira, jonka kuono on lähes samanvärinen kuin turkki. Panta on punainen. Koko on aikuisen koiran koko. Ulkonäkö ja taito on määritelty tiedostossa `js/01-asetukset.js`.
+| Kohta | Pelissä nyt | Tavoite |
+|---|---|---|
+| Turkki ja tassut | `#2f2f3b` | selvästi Sinttua mustempi, ehdotus `#1f1f29` |
+| Kuono | `#3b3b48` | lähes turkin värinen |
+| Silmät | `#c98338` | sama |
+
+**Ei saa muuttua:** kokonaan musta turkki ilman harmaata sekä tonttukorvat. Ansa osaa taittaa korvansa juuresta niin, että näyttää tontulta. Muilla koirilla tätä ei ole.
+
+**Liike:** Ansa heiluttaa häntää eniten ja nopeimmin.
+
+**Saa muuttua:** panta ja asusteet vaihtuvat. Asusteiden paikat ovat pää, kaula ja selkä. Pannan väri ei ole tuntomerkki, koska moninpelissä jokaisella pelaajalla on eri värinen panta.
+
+**Kuvassa ja pelissä korjattavaa:** tonttukorvat puuttuvat. Mallikuva korvista lisätään myöhemmin.
+
+**Kuvaus renderöintiin:** Aikuinen, kokonaan musta labradorinnoutaja, jolla on meripihkanruskeat silmät. Korvat taittuvat juuresta kuin tontulla, ja häntä heiluu vauhdikkaasti. Piirretty animetyyli, selkeät mustereunat, kolme valon porrasta ja yksinkertainen tausta.
 
 ## Ikä
 
@@ -20,7 +34,18 @@ Ansa on aikuinen. Tarkkaa vuosimäärää pelissä ei kerrota.
 
 ## Luonne
 
-Ansa on tarkka ja keskittynyt. Hän luottaa nenäänsä ja pysähtyy haistamaan, ennen kuin lähtee etsimään. Kun haju löytyy, hän tietää, mihin suuntaan kannattaa mennä.
+Ansa on iloinen hännänheiluttaja, joka on tarkka ja luottaa nenäänsä. Hän kiihtyy, jos joutuu olemaan pitkään paikallaan.
+
+## Tarina
+
+- **Tausta:** Ansa on löytänyt hevosenkakkoja jopa lumen alta.
+- **Sinttu:** kuin isosisko
+- **Isle:** painikaveri, jonka kanssa Ansa tuntuu välillä jäävän toiseksi
+- **Elli:** hyvä kaveri
+- **Tykkää:** uimisesta ja veteen loikkimisesta
+- **Pelkää:** kovia ääniä ja riitelyä
+- **Inhoaa:** odottamista
+- **Sanoo:** "Joko mennään lenkille?" ja "Voin syödä tuon loppuun, jos et jaksa."
 
 ## Erikoistaito
 

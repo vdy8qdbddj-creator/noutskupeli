@@ -10,9 +10,13 @@ Maisa
 
 ## Rotu ja ulkonäkö
 
-Maisa on täysin musta dobermannin ja saksanpaimenkoiran sekoitus. Korvien kärjet taittuvat osittain. Hänellä on violetti silinterihattu, jonka päällä istuu pieni punainen lintu, ja vihreä panta. Maisa käyttää vetovaljaita ja vetää elokuvatyylistä nakkikärryä. Kärryn kyljessä lukee NAKKEJA. Kärryn päällä on punavalkoinen sateenvarjo, grillejä nakkeja ja kaksi kastikepulloa.
+Maisa on täysin musta dobermannin ja saksanpaimenkoiran sekoitus. Hän vetää nakkikärryä, jonka kyljessä lukee NAKKEJA. Kärryssä on punavalkoinen sateenvarjo, grillattuja nakkeja ja kaksi kastikepulloa.
 
-Maisa ei ole vielä pelissä. Nykyiset pelattavat koirat ovat Sinttu, Ansa ja Isle.
+**Ei saa muuttua:** musta turkki, osittain taittuvat korvien kärjet, violetti silinterihattu, hatun päällä istuva pieni punainen lintu, vihreä panta ja NAKKEJA-kyltti. Maisalla ei pelata, joten panta pysyy aina vihreänä.
+
+Maisa ei ole vielä pelissä.
+
+**Kuvaus renderöintiin:** Täysin musta dobermannin ja saksanpaimenkoiran sekoitus, jonka korvien kärjet taittuvat osittain. Päässä violetti silinterihattu ja sen päällä pieni punainen lintu. Kaulassa vihreä panta. Vetää nakkikärryä, jossa on kyltti NAKKEJA ja punavalkoinen sateenvarjo. Riehakas ja innokas ilme. Piirretty animetyyli, selkeät mustereunat, kolme valon porrasta ja yksinkertainen tausta.
 
 ## Alkuperäinen piirros
 
@@ -26,30 +30,36 @@ Maisan ikää ei ole vielä päätetty.
 
 ## Luonne
 
-Maisa näyttää iloiselta ja ylpeältä työstään. Hän vetää nakkikärryä hattu päässä, ja lintu istuu hatun päällä. Tarkempi luonne jää lasten päätettäväksi, kun Maisa tulee peliin.
+Maisa on riehakas ja innokas.
+
+## Tarina
+
+- **Työ:** myy nakkeja kylällä
+- **Kohtaus Islen kanssa:** he painivat rajusti, ja Isle oppii, ettei vanhempia labradoreja sovi kiusata.
+
+**Lapset päättävät:** ikä, linnun nimi, ystävät, mistä Maisa tykkää ja mitä pelkää sekä mitä hän huutaa kojultaan.
 
 ## Erikoistaito
 
-Maisalla ei ole vielä taitoa pelissä. Roadmapissa lukee, että lapset päättävät myöhemmin, mikä Maisan tehtävä pelissä on.
+Maisalla ei pelata, joten hänellä ei ole taitonappia.
 
 ## Vahvuudet ja hauskat tiedot
 
 Maisa erottuu joukosta heti: musta turkki, violetti hattu, punainen lintu ja nakkikärry. Hän on ainoa hahmo, jolla on oma koju.
 
-Hauska tieto: alkuperäisessä piirroksessa kyltissä lukee NAKKI, ja animekuvassa kärryn kyljessä lukee NAKKEJA. Roadmapissa kyltin tekstiksi on merkitty NAKKI.
+Hauska tieto: alkuperäisessä piirroksessa kyltissä lukee NAKKI. Pelissä tekstiksi tulee NAKKEJA.
 
 ## Rooli pelissä
 
-Maisa on uusi tuleva hahmo. Hänen roolinsa pelissä on vielä auki, ja lapset päättävät sen. Hän voi myöhemmin liittyä kylän väkeen nakkikärryineen, kun peliin tehdään hänelle paikka.
+Maisa on kyläläinen. Hän on mukana kampanjan tarinassa ja muutamassa tehtävässä.
 
 ## Kehitysideat
 
 Roadmapissa Maisa on vaiheen 2 hahmo. Katso [ROADMAP.md](../../ROADMAP.md).
 
-1. Vaihe 1, pannat ja asusteet: Maisan hattu, lintu ja panta sopivat asusteiden maailmaan.
-2. Vaihe 2, Maisa: täysin musta dobermannin ja saksanpaimenkoiran sekoitus, jonka korvien kärjet taittuvat osittain. Hänellä on violetti silinterihattu, jonka päällä istuu pieni punainen lintu, vihreä panta ja nakkikoju. Lapset päättävät myöhemmin, mikä Maisan tehtävä pelissä on.
-3. Vaihe 2, uusia eläinystäviä: hatun päällä istuva pieni punainen lintu voisi olla yksi kylän eläimistä.
-4. Vaihe 2, kylän asukkaille omat tarinat ja repliikit, jotka muuttuvat tehtävien myötä.
-5. Vaihe 2, päätarinan alku: miksi sorsat eksyivät, ja kuka auttaa löytämään ne?
-6. Vaihe 2, lasten piirtämät alueet peliin yksi kerrallaan.
-7. Vaihe 3, puiston lammelle kylän juhla, johon tuodaan kaikki pelastetut eläimet. Maisa voisi tuoda juhlaan nakkeja, jos lapset niin päättävät.
+1. Vaihe 2, Maisa peliin: kylälle nakkikärry, tarinakohtaus Islen kanssa ja muutama tehtävä.
+2. Vaihe 2, uusia eläinystäviä: hatun päällä istuva pieni punainen lintu voisi olla yksi kylän eläimistä.
+3. Vaihe 2, kylän asukkaille omat tarinat ja repliikit, jotka muuttuvat tehtävien myötä.
+4. Vaihe 2, päätarinan alku: miksi sorsat eksyivät, ja kuka auttaa löytämään ne?
+5. Vaihe 2, lasten piirtämät alueet peliin yksi kerrallaan.
+6. Vaihe 3, puiston lammelle kylän juhla, johon tuodaan kaikki pelastetut eläimet. Maisa voisi tuoda juhlaan nakkeja, jos lapset niin päättävät.

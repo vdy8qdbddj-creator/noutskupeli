@@ -8,7 +8,7 @@ Pelin kehityssuunnitelma on tiedostossa [ROADMAP.md](ROADMAP.md).
 
 ## Hahmot
 
-Pelin koirien kortit ovat kansiossa [docs/hahmot](docs/hahmot/README.md). Mukana ovat Sinttu, Ansa, Isle ja tuleva hahmo Maisa.
+Pelin koirien kortit ovat kansiossa [docs/hahmot](docs/hahmot/README.md). Mukana ovat Sinttu, Ansa ja Isle sekä tulevat hahmot Maisa ja Elli. Lue kortti ennen kuin muutat hahmoa.
 
 ## Mistä mikäkin löytyy
 

@@ -95,12 +95,15 @@ Suurimmat puutteet: pelissä ei ole vielä ääniä, pelin eteneminen ei tallenn
 - [ ] Alueet ladataan vasta, kun pelaaja lähestyy niitä, jotta peli pysyy sujuvana puhelimella
 
 **Hahmot**
-- [ ] Maisa: täysin musta dobermannin ja saksanpaimenkoiran sekoitus, jonka korvien kärjet taittuvat osittain. Hänellä on violetti silinterihattu, jonka päällä istuu pieni punainen lintu, vihreä panta ja nakkikoju, jossa lukee NAKKI. Lapset päättävät myöhemmin, mikä Maisan tehtävä pelissä on.
+- [ ] Maisa: täysin musta dobermannin ja saksanpaimenkoiran sekoitus, jonka korvien kärjet taittuvat osittain. Hänellä on violetti silinterihattu, jonka päällä istuu pieni punainen lintu, vihreä panta ja nakkikoju, jossa lukee NAKKEJA. Maisa on kyläläinen, joka on mukana tarinassa ja muutamassa tehtävässä ([kortti](docs/hahmot/maisa.md)).
+- [ ] Elli: 9-vuotias musta ja roteva labradori, Ansan hyvä kaveri ja tarinan hahmo ([kortti](docs/hahmot/elli.md))
+- [ ] Koirien tuntomerkit korttien mukaan: Ansan mustempi turkki, tonttukorvat ja nopea häntä sekä Islen vaaleat silmänympärykset
 - [ ] Uusia eläinystäviä, esimerkiksi siili ja orava
 - [ ] Kylän asukkaille omat tarinat ja repliikit, jotka muuttuvat tehtävien myötä
 
 **Tehtävät**
 - [ ] Päätarinan alku kampanjaan: miksi sorsat eksyivät, ja kuka auttaa löytämään ne?
+- [ ] Tarinakohtaus: Isle painii Maisan kanssa ja oppii, ettei vanhempia labradoreja sovi kiusata
 - [ ] Tehtäväketjut, joissa yksi tehtävä avaa seuraavan
 - [ ] Jokaiselle uudelle alueelle vähintään kaksi tehtävää
 

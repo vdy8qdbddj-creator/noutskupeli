@@ -10,17 +10,39 @@ Sinttu
 
 ## Rotu ja ulkonäkö
 
-Sinttu on musta labradorinnoutaja. Kuono on harmaa, ja katse on rauhallinen. Kuvassa hänellä on vihreä panta ja sydämen muotoinen nimilaatta.
+Sinttu on tummanharmaa labradorinnoutaja, aikuisen koiran kokoinen.
 
-Pelissä Sinttu on tummanharmaa koira. Kuono ja kulmakarvat ovat harmaat, ja panta on sininen. Koko on aikuisen koiran koko. Ulkonäkö ja taito on määritelty tiedostossa `js/01-asetukset.js`.
+| Kohta | Väri |
+|---|---|
+| Turkki | `#3a3a46` |
+| Kuono | `#c9c9cf` |
+| Kulmakarvat ja tassut | `#a9a9b2` |
+| Silmät | `#c98338` |
+
+**Ei saa muuttua:** harmaa kuono, harmaat kulmakarvat ja harmaat tassut.
+
+**Saa muuttua:** panta ja asusteet vaihtuvat. Asusteiden paikat ovat pää, kaula ja selkä. Pannan väri ei ole tuntomerkki, koska moninpelissä jokaisella pelaajalla on eri värinen panta.
+
+**Kuvassa korjattavaa:** turkki on liian musta, ja harmaat kulmakarvat ja tassut puuttuvat.
+
+**Kuvaus renderöintiin:** Vanha tummanharmaa labradorinnoutaja, jolla on vaaleanharmaa kuono, harmaat kulmakarvat, harmaat tassut ja meripihkanruskeat silmät. Miettelijäs ja lempeä ilme. Piirretty animetyyli, selkeät mustereunat, kolme valon porrasta ja yksinkertainen tausta.
 
 ## Ikä
 
-Sinttu on 14 vuotta vanha. Hän on joukon viisas vanha koira.
+Sinttu on 14 vuotta vanha. Ikä ei muutu pelissä.
 
 ## Luonne
 
-Sinttu on kokenut ja kärsivällinen. Hän ei ryntää heti sorsan perään, vaan houkuttelee sen luokseen. Vanha koira tietää, milloin kannattaa pysähtyä ja odottaa.
+Sinttu on hassu, miettelijäs ja välillä vanhuudenhöperö. Hän on myös kokenut ja rauhallinen.
+
+## Tarina
+
+- **Tausta:** nuorempana Sinttu oli sorsanhakumestari, joka pelasti sorsia. Nyt hän on eläkkeellä, ja Isle opettelee hänen työtään. Sinttu on aiemmin ollut Ellin omistajan kanssa ja käynyt Ellin kanssa lenkillä.
+- **Ystävät:** Ansa, jonka kanssa Sinttu on ollut pisimpään, ja Elli
+- **Tykkää:** peppurapsuista ja pitkistä päiväunista
+- **Pelkää:** Islen hepulia
+- **Inhoaa:** sitä, että ruoka on myöhässä
+- **Sanoo:** "Milloin ruoka on valmis?" ja höperönä "Missä olen?"
 
 ## Erikoistaito
 

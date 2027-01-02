@@ -1,6 +1,8 @@
 # Hahmot
 
-Noutskupelin koirilla on omat kortit. Kolme labradorinnoutajaa on jo pelissä, ja jokaisella on oma taito. Maisa on tulossa mukaan myöhemmin.
+Noutskupelin koirilla on omat kortit. Sinttu, Ansa ja Isle ovat pelattavia koiria, ja jokaisella on oma taito. Maisa ja Elli ovat tarinan hahmoja, jotka tulevat peliin myöhemmin.
+
+**Lue hahmon kortti aina ennen kuin muutat hahmoa tai teet siitä kuvan.** Kohta "Ei saa muuttua" pätee koko pelin ajan.
 
 <table>
   <tr>
@@ -11,7 +13,7 @@ Noutskupelin koirilla on omat kortit. Kolme labradorinnoutajaa on jo pelissä, j
   <tr>
     <td><a href="sinttu.md"><img src="kuvat/sinttu-anime.jpg" alt="Sinttu" width="180"></a></td>
     <td><a href="sinttu.md">Sinttu</a></td>
-    <td>14 vuotta vanha musta labradorinnoutaja. Viisas vanha koira, joka houkuttelee sorsat luokseen sorsanhoukutuskakalla.</td>
+    <td>14 vuotta vanha tummanharmaa labradorinnoutaja ja entinen sorsanhakumestari, joka houkuttelee sorsat luokseen sorsanhoukutuskakalla.</td>
   </tr>
   <tr>
     <td><a href="ansa.md"><img src="kuvat/ansa-anime.jpg" alt="Ansa" width="180"></a></td>
@@ -26,10 +28,15 @@ Noutskupelin koirilla on omat kortit. Kolme labradorinnoutajaa on jo pelissä, j
   <tr>
     <td><a href="maisa.md"><img src="kuvat/maisa-anime-v3.jpg" alt="Maisa" width="180"></a></td>
     <td><a href="maisa.md">Maisa</a></td>
-    <td>Musta dobermannin ja saksanpaimenkoiran sekoitus, joka vetää NAKKEJA kojua. Maisa ei ole vielä pelissä, ja lapset päättävät hänen tehtävänsä.</td>
+    <td>Musta dobermannin ja saksanpaimenkoiran sekoitus, joka myy kylällä nakkeja. Ei vielä pelissä.</td>
+  </tr>
+  <tr>
+    <td>Kuva puuttuu</td>
+    <td><a href="elli.md">Elli</a></td>
+    <td>9 vuotta vanha musta ja roteva labradorinnoutaja, Ansan hyvä kaveri. Ei vielä pelissä.</td>
   </tr>
 </table>
 
-Kortissa kerrotaan hahmon ulkonäkö, ikä, luonne, taito ja se, miten taito toimii pelissä. Kehitysideat viittaavat tiedostoon [ROADMAP.md](../../ROADMAP.md).
+Kortissa kerrotaan hahmon ulkonäkö, ikä, luonne, tarina, taito ja se, miten taito toimii pelissä. Kehitysideat viittaavat tiedostoon [ROADMAP.md](../../ROADMAP.md).
 
 Pelin ohjeet ovat tiedostossa [README.md](../../README.md).

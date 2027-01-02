@@ -10,17 +10,44 @@ Isle
 
 ## Rotu ja ulkonäkö
 
-Isle on tummanruskea labradorinnoutajan pentu. Kuvassa hän juoksee kieli ulkona, korvat lepattavat ja tassut ovat isot. Pentu näyttää vauhdikkaalta.
+Isle on tummanruskea labradorinnoutajan pentu. Koko on 0,74, kun aikuisen koko on 1. Pää ja tassut ovat vartaloon nähden isot.
 
-Pelissä Isle on ruskea ja pienempi kuin aikuiset koirat. Koko on 0,74, kun aikuisen koko on 1. Pää on pentumaisen suuri. Panta on keltainen. Ulkonäkö ja taito on määritelty tiedostossa `js/01-asetukset.js`.
+| Kohta | Pelissä nyt | Tavoite |
+|---|---|---|
+| Turkki ja tassut | `#7a4a2c` | tummanruskea, hieman kortin kuvaa vaaleampi |
+| Kuono | `#8d5a38` | hieman turkkia vaaleampi |
+| Silmänympärykset | puuttuvat | vaaleat, erottuvat selvästi |
+| Silmät | `#c98338` | sama |
+
+**Ei saa muuttua:** ruskea turkki, vaaleat silmänympärykset, pieni koko, iso pää ja isot tassut.
+
+**Oma asento:** Isle kellahtaa selälleen niin, että kaikki raajat osoittavat ilmaan.
+
+**Saa muuttua:** panta ja asusteet vaihtuvat. Asusteiden paikat ovat pää, kaula ja selkä. Pannan väri ei ole tuntomerkki, koska moninpelissä jokaisella pelaajalla on eri värinen panta.
+
+**Kuvassa korjattavaa:** turkki on liian tumma, ja vaaleat silmänympärykset puuttuvat.
+
+**Kuvaus renderöintiin:** Viiden kuukauden ikäinen tummanruskea labradorinpentu, jolla on selvästi vaaleat silmänympärykset, meripihkanruskeat silmät, iso pää ja isot tassut. Vauhdikas ja höpsö ilme. Piirretty animetyyli, selkeät mustereunat, kolme valon porrasta ja yksinkertainen tausta.
 
 ## Ikä
 
-Isle on 5 kuukautta vanha.
+Isle on 5 kuukautta vanha ja pysyy pelissä aina pentuna.
 
 ## Luonne
 
-Isle on iloinen ja levoton pentu. Hän innostuu helposti ja lähtee täyteen vauhtiin. Hepulikohtaus on juuri sitä: pentu saa yhtäkkiä niin paljon virtaa, että muut jäävät jälkeen.
+Isle on vauhdikas ja höpsö, mutta osaa myös odottaa kärsivällisesti paikallaan. Hän pureskelee vielä kaikkea ja kiusaa vanhempia noutajia.
+
+## Tarina
+
+- **Tausta:** Sinttu jäi eläkkeelle, ja Isle tuli laumaan oppimaan sorsanpelastajaksi.
+- **Hepulit:** alkavat, kun kukaan ei leiki
+- **Ansa:** paras ystävä
+- **Sinttu:** vähän tylsä, koska ei enää korkean iän takia leiki
+- **Kehityskaari:** Isle painii rajusti Maisan kanssa ja oppii, ettei vanhempia labradoreja sovi kiusata.
+- **Tykkää:** melkein kaikesta, pennun innostuksella
+- **Pelkää:** ei mitään
+- **Inhoaa:** sitä, kun kukaan ei leiki
+- **Sanoo:** "Joko leikitään?"
 
 ## Erikoistaito
 
