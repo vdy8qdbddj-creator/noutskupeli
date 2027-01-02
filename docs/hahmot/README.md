@@ -16,7 +16,7 @@ Noutskupelin koirilla on omat kortit. Sinttu, Ansa ja Isle ovat pelattavia koiri
     <td>14 vuotta vanha tummanharmaa labradorinnoutaja ja entinen sorsanhakumestari, joka houkuttelee sorsat luokseen sorsanhoukutuskakalla.</td>
   </tr>
   <tr>
-    <td><a href="ansa.md"><img src="kuvat/ansa-anime.jpg" alt="Ansa" width="180"></a></td>
+    <td><a href="ansa.md"><img src="kuvat/ansa-malli.png" alt="Ansa" width="180"></a></td>
     <td><a href="ansa.md">Ansa</a></td>
     <td>Aikuinen musta labradorinnoutaja. Tarkka nenä näyttää lähimmän sorsan suunnan.</td>
   </tr>

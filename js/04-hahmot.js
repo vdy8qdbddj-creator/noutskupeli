@@ -11,8 +11,11 @@ function buildDog(d) {
   const head = node(0, 1.68, 1.08), hs = pup ? 1.2 : 1; head.scaling.setAll(hs);
   const hp = [ball(d.fur, [0, 0, 0], [0.88, 0.8, 0.86], [0, 0, 0], 14), ball(d.muzzle, [0, -0.13, 0.46], [0.47, 0.36, 0.66]), ball(d.muzzle, [0, -0.26, 0.4], [0.36, 0.18, 0.5]), ball(dark, [0, -0.02, 0.77], [0.2, 0.14, 0.13])];
   for (const s of [-1, 1]) {
-    hp.push(ball('#c98338', [0.2 * s, 0.1, 0.36], [0.19, 0.22, 0.12]), ball(dark, [0.2 * s, 0.1, 0.4], [0.13, 0.16, 0.1]), ball('#ffffff', [0.17 * s, 0.14, 0.445], [0.06, 0.06, 0.04]),
-      ball(d.fur, [0.45 * s, -0.04, -0.06], [0.17, 0.62, 0.4], [0.1, 0, 0.22 * s]));
+    hp.push(ball('#c98338', [0.2 * s, 0.1, 0.36], [0.19, 0.22, 0.12]), ball(dark, [0.2 * s, 0.1, 0.4], [0.13, 0.16, 0.1]), ball('#ffffff', [0.17 * s, 0.14, 0.445], [0.06, 0.06, 0.04]));
+    if (d.korvat === 'tonttu') hp.push( // korva taittuu tyvestä taakse niskaa vasten, tyvessä on kuoppa
+      ball(d.fur, [0.4 * s, 0.2, -0.1], [0.2, 0.26, 0.28]), ball(dark, [0.475 * s, 0.2, -0.04], [0.08, 0.13, 0.13]),
+      cyl(0.62, 0.34, 0.05, d.fur, [0.5 * s, 0.02, -0.38], [0.75, 0, 0.16 * s]));
+    else hp.push(ball(d.fur, [0.45 * s, -0.04, -0.06], [0.17, 0.62, 0.4], [0.1, 0, 0.22 * s]));
     if (d.brow) hp.push(ball(d.brow, [0.2 * s, 0.25, 0.32], [0.2, 0.08, 0.12]));
   }
   put(hp, head);

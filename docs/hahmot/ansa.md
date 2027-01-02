@@ -1,6 +1,10 @@
 # Ansa
 
-![Ansa, aikuinen musta labradorinnoutaja haistelemassa](kuvat/ansa-anime.jpg)
+![Ansa edestä, sivulta ja takaa: kokonaan musta labradorinnoutaja](kuvat/ansa-malli.png)
+
+Tämä on Ansan mallikuva väriin ja mittasuhteisiin. **Korvien malli on alla oleva pelikuva**, koska mallikuvassa korvat roikkuvat liikaa sivuilla.
+
+![Ansa pelissä: korvat taittuvat tyvestä taaksepäin](kuvat/ansa-korvat.png)
 
 [Takaisin hahmojen listaan](README.md)
 
@@ -12,11 +16,11 @@ Ansa
 
 Ansa on kokonaan musta labradorinnoutaja, samankokoinen kuin Sinttu.
 
-| Kohta | Pelissä nyt | Tavoite |
-|---|---|---|
-| Turkki ja tassut | `#2f2f3b` | selvästi Sinttua mustempi, ehdotus `#1f1f29` |
-| Kuono | `#3b3b48` | lähes turkin värinen |
-| Silmät | `#c98338` | sama |
+| Kohta | Väri |
+|---|---|
+| Turkki ja tassut | `#1f1f29` |
+| Kuono | `#2b2b37` |
+| Silmät | `#c98338` |
 
 **Ei saa muuttua:** kokonaan musta turkki ilman harmaata sekä tonttukorvat. Ansa osaa taittaa korvansa juuresta niin, että näyttää tontulta. Muilla koirilla tätä ei ole.
 
@@ -24,9 +28,11 @@ Ansa on kokonaan musta labradorinnoutaja, samankokoinen kuin Sinttu.
 
 **Saa muuttua:** panta ja asusteet vaihtuvat. Asusteiden paikat ovat pää, kaula ja selkä. Pannan väri ei ole tuntomerkki, koska moninpelissä jokaisella pelaajalla on eri värinen panta.
 
-**Kuvassa ja pelissä korjattavaa:** tonttukorvat puuttuvat. Mallikuva korvista lisätään myöhemmin.
+**Tonttukorvat tarkemmin:** korva taittuu tyvestä taaksepäin, ja tyveen jää kuoppa. Korvalehti laskeutuu kapeana niskaa vasten, joten posket näkyvät.
 
-**Kuvaus renderöintiin:** Aikuinen, kokonaan musta labradorinnoutaja, jolla on meripihkanruskeat silmät. Korvat taittuvat juuresta kuin tontulla, ja häntä heiluu vauhdikkaasti. Piirretty animetyyli, selkeät mustereunat, kolme valon porrasta ja yksinkertainen tausta.
+**Vanhentunut kuva:** `kuvat/ansa-anime.jpg`. Siinä korvat ovat tavalliset.
+
+**Kuvaus renderöintiin:** Aikuinen, kokonaan musta labradorinnoutaja, jolla on meripihkanruskeat silmät. Korvat taittuvat tyvestä taaksepäin niskaa vasten kuin tontulla, tyvessä näkyy kuoppa ja posket jäävät näkyviin. Häntä heiluu vauhdikkaasti. Piirretty animetyyli, selkeät mustereunat, kolme valon porrasta ja yksinkertainen tausta.
 
 ## Ikä
 
